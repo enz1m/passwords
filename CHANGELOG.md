@@ -1,0 +1,6 @@
+# Changelog
+
+## 0.2.0
+
+Manage private entries in Login, generate verification codes, review imports,
+back up private items and share selected website logins with enzim Browser.

@@ -1,0 +1,889 @@
+use crate::{
+    app::{App, Field, Msg, Page, input},
+    model::{Entry, Kind},
+    store::Issue,
+};
+use enzui_widgets::{
+    app_shell::{ShellLayout, ShellTokens, enz_app_shell},
+    button::{ButtonKind as B, ButtonSize as BS, enz_button},
+    icon::enz_icon,
+    list_row_surface::enz_list_row_surface,
+    scroll_view::enz_scroll_view,
+    search_field::enz_search_field,
+    secure_field::enz_secure_field,
+    text_area::enz_text_area,
+    text_field::{TextFieldSize as FS, enz_text_field},
+    theme_lookup::palette,
+    title_bar::enz_title_bar,
+    toolbar_icon::enz_toolbar_icon,
+};
+use iced::{
+    Alignment as Align, Color, Element, Fill, Font, Length, Padding,
+    advanced::widget::Id,
+    font,
+    widget::{Column, Space, column, container, row, svg, text},
+};
+type El<'a> = Element<'a, Msg>;
+const CENTER: Align = Align::Center;
+fn title<'a>(s: impl Into<String>, size: f32) -> El<'a> {
+    text(s.into())
+        .font(Font {
+            weight: font::Weight::Semibold,
+            ..Font::default()
+        })
+        .size(size)
+        .wrapping(text::Wrapping::None)
+        .ellipsis(text::Ellipsis::End)
+        .into()
+}
+fn detail<'a>(s: impl Into<String>) -> El<'a> {
+    text(s.into())
+        .size(13)
+        .style(|t| text::Style {
+            color: Some(palette(t).text_muted),
+        })
+        .into()
+}
+fn line<'a>(s: impl Into<String>) -> El<'a> {
+    text(s.into())
+        .size(12)
+        .style(|t| text::Style {
+            color: Some(palette(t).text_muted),
+        })
+        .wrapping(text::Wrapping::None)
+        .ellipsis(text::Ellipsis::End)
+        .into()
+}
+fn icon<'a>(name: &'static str, id: &'static str, tip: &'static str, m: Msg) -> El<'a> {
+    enz_toolbar_icon(name, m)
+        .size(32., 18.)
+        .id(Id::new(id))
+        .aria_label(tip)
+        .tooltip(tip)
+        .into_element()
+}
+fn button<'a>(s: &'static str, id: &'static str, m: Msg, style: B) -> El<'a> {
+    enz_button(s, m)
+        .kind(style)
+        .id(Id::new(id))
+        .size(BS::Xl)
+        .into_element()
+}
+fn action<'a>(s: &'static str, id: &'static str, m: Msg) -> El<'a> {
+    enz_button(s, m)
+        .kind(B::Accent)
+        .id(Id::new(id))
+        .size(BS::Xl)
+        .fill_width(true)
+        .into_element()
+}
+fn card<'a>(content: impl Into<El<'a>>) -> El<'a> {
+    container(content)
+        .width(Fill)
+        .padding(12)
+        .style(|t| {
+            let p = palette(t);
+            container::Style {
+                background: Some(p.surface_elevated.into()),
+                border: iced::border::rounded(16.)
+                    .width(1.)
+                    .color(Color::from_rgba8(125, 138, 156, 0.2)),
+                ..Default::default()
+            }
+        })
+        .into()
+}
+fn mark<'a>(glyph: &'static str) -> El<'a> {
+    let hue = match glyph {
+        "key-round" => (185, 110, 0),
+        "notebook" => (17, 132, 96),
+        "timer" => (140, 86, 216),
+        "globe" => (38, 113, 209),
+        _ => (18, 123, 147),
+    };
+    let glyph = enz_icon(glyph)
+        .size(19.)
+        .tint_resolved(move |t| {
+            let c = Color::from_rgb8(hue.0, hue.1, hue.2);
+            if palette(t).is_dark() {
+                Color::from_rgb(c.r * 0.55 + 0.43, c.g * 0.55 + 0.43, c.b * 0.55 + 0.43)
+            } else {
+                c
+            }
+        })
+        .into_element();
+    container(glyph)
+        .center_x(36)
+        .center_y(36)
+        .style(move |_| container::Style {
+            background: Some(Color::from_rgba8(hue.0, hue.1, hue.2, 0.13).into()),
+            border: iced::border::rounded(11.),
+            ..Default::default()
+        })
+        .into()
+}
+fn choice<'a>(
+    glyph: &'static str,
+    name: &str,
+    description: &str,
+    id: impl Into<String>,
+    m: Msg,
+) -> El<'a> {
+    let r = row![
+        mark(glyph),
+        column![title(name, 15.), line(description)]
+            .spacing(2)
+            .width(Fill),
+        enz_icon("chevron-right")
+            .size(15.)
+            .tint_resolved(|t| palette(t).text_muted)
+            .into_element()
+    ]
+    .spacing(11)
+    .align_y(CENTER);
+    enz_list_row_surface(r, m)
+        .label(name.to_owned())
+        .row_height(57.)
+        .outer_gutter(0.)
+        .content_padding(5.)
+        .id(Id::from(id.into()))
+        .into_element()
+}
+fn field<'a>(
+    label: &'static str,
+    hint: &'static str,
+    id: &'static str,
+    v: &'a str,
+    f: Field,
+) -> El<'a> {
+    enz_text_field(label, hint, v, move |s| input(f, s))
+        .size(FS::Lg)
+        .id(Id::new(id))
+        .into_element()
+}
+fn secret<'a>(
+    a: &App,
+    label: &'static str,
+    hint: &'static str,
+    id: &'static str,
+    v: &'a str,
+    f: Field,
+) -> El<'a> {
+    enz_secure_field(
+        v,
+        move |s| input(f, s),
+        a.revealed == Some(f),
+        Msg::Toggle(f),
+    )
+    .label(label)
+    .placeholder(hint)
+    .size(FS::Lg)
+    .id(Id::new(id))
+    .edit_menu(false)
+    .into_element()
+}
+fn emblem<'a>() -> El<'a> {
+    svg(svg::Handle::from_memory(
+        &include_bytes!("../assets/org.enzimos.Passwords.svg")[..],
+    ))
+    .width(68)
+    .height(68)
+    .into()
+}
+pub fn root(a: &App) -> El<'_> {
+    let shell = enz_app_shell(move || body(a))
+        .tokens(ShellTokens::default().gap(0.))
+        .layout(ShellLayout::TitlebarContent)
+        .titlebar(move || {
+            let name = match a.page {
+                Page::Add => "Add an item",
+                Page::Publish => "Share login",
+                Page::Editor => match (a.edit.kind, a.selected.is_some()) {
+                    (Kind::Login, false) => "New login",
+                    (Kind::Login, true) => "Edit login",
+                    (Kind::Key, false) => "New key",
+                    (Kind::Key, true) => "Edit key",
+                    (Kind::Note, false) => "New secure note",
+                    (Kind::Note, true) => "Edit secure note",
+                    (Kind::Code, false) => "New authenticator",
+                    (Kind::Code, true) => "Edit authenticator",
+                },
+                Page::Tools => "Settings",
+                Page::Pin | Page::RemovePin => "App PIN",
+                Page::Export | Page::ConfirmExport => "Backup",
+                Page::Import | Page::Review => "Import",
+                Page::Detail => "Item",
+                Page::Delete => "Delete item",
+                _ => "Passwords",
+            };
+            let mut bar = enz_title_bar().title(name).id("passwords-title");
+            if a.data.is_some() {
+                if a.page != Page::Home && a.busy.is_none() {
+                    bar = bar.leading(icon("arrow-left", "back", "Back", Msg::Back))
+                }
+                let mut actions = row![Space::new().width(Fill)].align_y(CENTER).spacing(2);
+                if a.page == Page::Home && a.busy.is_none() {
+                    if a.scope.is_some() {
+                        actions = actions.push(icon(
+                            "refresh-cw",
+                            "reload-web",
+                            "Refresh shared logins",
+                            Msg::ReloadWeb,
+                        ))
+                    }
+                    actions = actions.push(icon(
+                        "settings",
+                        "settings",
+                        "Settings, import and backup",
+                        Msg::Go(Page::Tools),
+                    ))
+                }
+                bar = bar.push(
+                    actions
+                        .push(icon("lock", "lock", "Lock now (Ctrl+L)", Msg::Lock))
+                        .width(Fill),
+                )
+            }
+            bar.into_element()
+        })
+        .on_close(Msg::Close)
+        .on_window_gesture(Msg::Win);
+    shell.into_element()
+}
+fn body(a: &App) -> El<'_> {
+    let mut c = Column::new().width(Fill).spacing(14);
+    if let Some(label) = a.busy {
+        c = c
+            .push(Space::new().height(60))
+            .push(container(emblem()).center_x(Fill))
+            .push(container(title(label, 16.)).center_x(Fill));
+    } else {
+        if let Some(note) = a.message {
+            c = c.push(card(text(note).size(13)))
+        }
+        c=c.push(match a.page{
+ Page::Locked|Page::Fatal|Page::Problem(_)=>locked(a),
+ Page::Home=>home(a),Page::Add=>add(a), Page::Detail=>item(a),Page::Editor=>editor(a),
+ Page::Publish=>column![title("Share a separate copy?",21.),card(column![title(a.item().map_or("",|e|e.name.as_str()),16.),detail(a.item().map_or("",|e|e.site.as_str())),detail(a.item().map_or("",|e|e.account.as_str()))].spacing(5)),detail("Copy the website, title, account and password to the shared Login store. Codes stay private. The original stays separate, so later changes to it won’t sync."),detail("The default Enzim Browser profile can use the shared login without the app PIN."),action("Create shared copy","publish",Msg::Publish),button("Cancel","cancel",Msg::Back,B::Ghost)].spacing(14).into(),
+ Page::Delete=>column![title("Delete this item?",21.),card(title(a.item().map_or("",|e|e.name.as_str()),16.)),detail(if a.shared(){"Removes this login from Passwords and the linked browser. This cannot be undone."}else{"The item, including any verification key, will be removed from Login. This can’t be undone."}),row![button("Cancel","cancel",Msg::Back,B::Primary),Space::new().width(Fill),button("Delete","delete",Msg::Delete,B::Destructive)]].spacing(14).into(),
+ Page::Tools=>tools(a),Page::Pin|Page::RemovePin=>pin(a),Page::Export|Page::ConfirmExport=>export(a),Page::Import|Page::Review=>import(a),
+ })
+    }
+    let content = container(c)
+        .padding(Padding::from([12, 15]).bottom(20))
+        .width(Length::Fill.max(476.));
+    let body = container(content).center_x(Fill);
+    let id = Id::from(format!("sheet-{:?}", a.page));
+    enz_scroll_view(body)
+        .id(id)
+        .width(Fill)
+        .height(Fill)
+        .insets(0., 4., 0., 0.)
+        .into_element()
+}
+fn locked(a: &App) -> El<'_> {
+    let (head, desc) = match a.page {
+        Page::Problem(e) => (e.heading(), e.advice()),
+        Page::Fatal => (
+            "Settings unavailable",
+            "Check the private settings folder. No records were requested.",
+        ),
+        _ if a.has_pin => ("Welcome back", "Enter your app PIN to open Passwords."),
+        _ => (
+            "Passwords is locked",
+            "Open your Login keyring. Other apps with keyring access may also read these items.",
+        ),
+    };
+    let mut c = column![
+        Space::new().height(if a.size.height < 460. { 20. } else { 52. }),
+        emblem(),
+        title(head, 21.),
+        text(desc).size(14).align_x(CENTER)
+    ]
+    .align_x(CENTER)
+    .spacing(15)
+    .width(Fill);
+    if a.page == Page::Locked && a.has_pin {
+        c = c.push(
+            enz_text_field("", "App PIN", &a.old, |s| input(Field::Old, s))
+                .id(Id::new("pin-old"))
+                .secure(true)
+                .size(FS::Lg)
+                .submit_action("Open", Msg::Open)
+                .submit_action_id(Id::new("pin-open"))
+                .into_element(),
+        );
+    } else if a.page != Page::Fatal {
+        c = c.push(action(
+            match a.page {
+                Page::Problem(Issue::Locked) => "Unlock with desktop",
+                Page::Problem(_) => "Try again",
+                _ => "Open Login",
+            },
+            "open",
+            Msg::Open,
+        ))
+    }
+    c.into()
+}
+fn home(a: &App) -> El<'_> {
+    let q = a.query.trim().to_lowercase();
+    let mut matches: Vec<_> = a
+        .entries()
+        .into_iter()
+        .enumerate()
+        .filter(|(_, e)| e.matches(&q))
+        .collect();
+    matches.sort_by_cached_key(|(_, e)| e.name.to_lowercase());
+    let total = matches.len();
+    let mut c = Column::new().spacing(12).width(Fill);
+    if a.entries().is_empty() {
+        return column![
+            Space::new().height(35),
+            emblem(),
+            title(
+                if a.scope.is_some() {
+                    "Your Login keyring"
+                } else {
+                    "Your private items"
+                },
+                21.
+            ),
+            text("Save passwords, keys, notes and verification codes in the Login keyring.")
+                .size(14)
+                .align_x(CENTER),
+            action("Add an item", "add", Msg::Go(Page::Add)),
+            button("Import a file", "pick", Msg::Pick, B::Ghost)
+        ]
+        .align_x(CENTER)
+        .spacing(14)
+        .into();
+    }
+    let search = enz_search_field(&a.query, |s| input(Field::Filter, s))
+        .id(Id::new("search"))
+        .placeholder("Search items")
+        .on_clear(input(Field::Filter, String::new()))
+        .size(FS::Lg)
+        .width(Fill)
+        .into_element();
+    c = c.push(search).push(
+        row![
+            title(if q.is_empty() { "All items" } else { "Results" }, 19.),
+            detail(total.to_string()),
+            Space::new().width(Fill),
+            enz_button("New", Msg::Go(Page::Add))
+                .icon("plus")
+                .id(Id::new("add"))
+                .size(BS::Lg)
+                .kind(B::Accent)
+                .into_element()
+        ]
+        .spacing(7)
+        .align_y(CENTER),
+    );
+    if total == 0 {
+        return c
+            .push(detail(
+                "No matching items. Try a title, account or website.",
+            ))
+            .into();
+    }
+    let mut rows = Column::new().spacing(2);
+    for (i, e) in matches {
+        let shared = a.public_index(i);
+        let subtitle = if shared {
+            format!("Shared · {}", e.site)
+        } else if e.kind == Kind::Login && a.scope.is_some() {
+            format!("Private · {}", e.site)
+        } else {
+            e.subtitle().to_owned()
+        };
+        rows = rows.push(choice(
+            if shared { "globe" } else { e.kind.glyph() },
+            &e.name,
+            &subtitle,
+            format!("item-{i}"),
+            Msg::Select(i),
+        ))
+    }
+    c.push(rows).into()
+}
+fn add(a: &App) -> El<'static> {
+    let mut c = column![title("What are you saving?", 20.)].spacing(8);
+    if a.scope.is_some() {
+        if a.web.is_some() {
+            c = c.push(choice(
+                "globe",
+                "Website login",
+                "Shared with Enzim Browser",
+                "kind-login",
+                Msg::Create(Kind::Login),
+            ))
+        } else {
+            c = c.push(detail(
+                "Shared logins unavailable. Refresh from the main list.",
+            ))
+        }
+        c = c.push(choice(
+            "lock-keyhole",
+            "Private login",
+            "Only in Passwords · optional code",
+            "kind-private",
+            Msg::NewPrivate,
+        ))
+    } else {
+        c = c.push(choice(
+            "globe",
+            "Login",
+            "Website, password and optional code",
+            "kind-login",
+            Msg::Create(Kind::Login),
+        ))
+    }
+    c.push(
+        column![
+            choice(
+                "key-round",
+                "Key",
+                "API token or software license",
+                "kind-key",
+                Msg::Create(Kind::Key)
+            ),
+            choice(
+                "notebook",
+                "Secure note",
+                "Private text across multiple lines",
+                "kind-note",
+                Msg::Create(Kind::Note)
+            ),
+            choice(
+                "timer",
+                "Authenticator",
+                "Time-based verification codes",
+                "kind-code",
+                Msg::Create(Kind::Code)
+            )
+        ]
+        .spacing(9),
+    )
+    .into()
+}
+fn editor(a: &App) -> El<'_> {
+    let e = &a.edit;
+    let kind = e.kind;
+    let mut c = column![field(
+        "Title",
+        "Give it a name",
+        "name",
+        &e.name,
+        Field::Name
+    )]
+    .spacing(10);
+    if kind == Kind::Login {
+        c = c.push(field(
+            "Website · saves the HTTPS origin",
+            "https://example.org",
+            "site",
+            &e.site,
+            Field::Site,
+        ))
+    }
+    if kind != Kind::Note {
+        c = c.push(field(
+            if kind == Kind::Key {
+                "Reference"
+            } else {
+                "Account"
+            },
+            "Optional",
+            "account",
+            &e.account,
+            Field::Account,
+        ))
+    }
+    if matches!(kind, Kind::Login | Kind::Key) {
+        c = c.push(secret(
+            a,
+            if kind == Kind::Key {
+                "Key or token"
+            } else {
+                "Password"
+            },
+            "",
+            "value",
+            &e.value,
+            Field::Value,
+        ));
+        if kind == Kind::Login {
+            c = c.push(
+                enz_button(
+                    if e.value.is_empty() {
+                        "Generate password"
+                    } else {
+                        "Generate replacement"
+                    },
+                    Msg::Generate,
+                )
+                .kind(B::Ghost)
+                .icon("refresh-cw")
+                .id(Id::new("generate"))
+                .size(BS::Lg)
+                .into_element(),
+            )
+        }
+    } else if kind == Kind::Note {
+        if let Some(buf) = &a.note {
+            c = c
+                .push(
+                    enz_text_area(buf, Msg::Note)
+                        .id(Id::new("note"))
+                        .label("Note · visible while editing")
+                        .area_height(166.)
+                        .max_length(16384)
+                        .edit_menu(false)
+                        .into_element(),
+                )
+                .push(button(
+                    "Hide note",
+                    "mask-note",
+                    Msg::Toggle(Field::Value),
+                    B::Ghost,
+                ))
+        } else {
+            c = c.push(card(
+                column![
+                    detail(if e.value.is_empty() {
+                        "The editor shows your note while you type."
+                    } else {
+                        "Note hidden"
+                    }),
+                    button(
+                        if e.value.is_empty() {
+                            "Write note"
+                        } else {
+                            "Reveal to edit"
+                        },
+                        "write-note",
+                        Msg::Toggle(Field::Value),
+                        B::Primary
+                    )
+                ]
+                .spacing(10),
+            ))
+        }
+    }
+    if a.writing_web {
+        c=c.push(detail("Shared with the default Enzim Browser profile. The app PIN doesn’t block Browser. Keep codes in Authenticator."))
+    } else if matches!(kind, Kind::Login | Kind::Code) {
+        c = c.push(secret(
+            a,
+            if kind == Kind::Code {
+                "Setup key"
+            } else {
+                "Verification key · optional"
+            },
+            "Base32 or otpauth://totp/…",
+            "seed",
+            &e.otp,
+            Field::Seed,
+        ));
+        if kind == Kind::Code || !e.otp.is_empty() {
+            c=c.push(detail("A code kept with its login is not a separate factor. Keep recovery codes elsewhere."))
+        }
+    }
+    c.push(action(
+        if a.writing_web {
+            "Save shared login"
+        } else {
+            "Save to Login"
+        },
+        "save",
+        Msg::Save,
+    ))
+    .into()
+}
+fn value_row<'a>(a: &App, e: &'a Entry) -> El<'a> {
+    let visible = a.revealed == Some(Field::Value);
+    let head = match e.kind {
+        Kind::Key => "Key",
+        Kind::Note => "Note",
+        _ => "Password",
+    };
+    let controls = row![
+        title(head, 14.),
+        Space::new().width(Fill),
+        icon(
+            if visible { "eye-off" } else { "eye" },
+            "reveal",
+            if visible { "Hide" } else { "Reveal" },
+            Msg::Toggle(Field::Value)
+        ),
+        icon(
+            "copy",
+            "copy",
+            "Copy for 30 seconds",
+            Msg::Copy(Field::Value)
+        )
+    ]
+    .align_y(CENTER)
+    .spacing(4);
+    let val = if visible {
+        e.value.as_str()
+    } else {
+        "••••••••••••"
+    };
+    card(
+        column![
+            controls,
+            text(val).size(15).wrapping(text::Wrapping::WordOrGlyph)
+        ]
+        .spacing(4),
+    )
+}
+fn item(a: &App) -> El<'_> {
+    let Some(e) = a.item() else {
+        return detail("Reopen this item.");
+    };
+    let mut c = column![
+        row![
+            mark(e.kind.glyph()),
+            column![
+                title(&e.name, 19.),
+                line(if a.shared() {
+                    "Shared · Enzim Browser"
+                } else if e.kind == Kind::Login {
+                    "Private login"
+                } else {
+                    e.kind.name()
+                })
+            ]
+            .spacing(2)
+            .width(Fill),
+            button("Edit", "edit", Msg::Go(Page::Editor), B::Primary)
+        ]
+        .spacing(10)
+        .align_y(CENTER)
+    ]
+    .spacing(13);
+    if !e.site.is_empty() {
+        c = c.push(column![detail("Website"), text(e.site.as_str()).size(15)].spacing(3))
+    }
+    if !e.account.is_empty() {
+        c = c.push(
+            row![
+                column![detail("Account"), text(e.account.as_str()).size(15)]
+                    .spacing(3)
+                    .width(Fill),
+                icon(
+                    "copy",
+                    "copy-account",
+                    "Copy account",
+                    Msg::Copy(Field::Account)
+                )
+            ]
+            .align_y(CENTER),
+        )
+    }
+    if e.kind != Kind::Code {
+        c = c.push(value_row(a, e))
+    }
+    if let Some(token) = &a.token {
+        let show = a.ticking();
+        let mut head = row![
+            title("Verification code", 14.),
+            Space::new().width(Fill),
+            icon(
+                if show { "eye-off" } else { "eye" },
+                "show-code",
+                "Show or hide code",
+                Msg::Toggle(Field::Code)
+            )
+        ]
+        .align_y(CENTER)
+        .spacing(4);
+        if show {
+            head = head.push(icon(
+                "copy",
+                "copy-code",
+                "Copy code",
+                Msg::Copy(Field::Code),
+            ))
+        }
+        let mut panel = column![head].spacing(6);
+        if show {
+            let code = token.code(a.time);
+            let (x, y) = code.split_at(code.len() / 2);
+            let remain = token.period - a.time % token.period;
+            panel = panel
+                .push(
+                    row![
+                        title(format!("{x} {y}"), 29.),
+                        Space::new().width(Fill),
+                        detail(format!("{remain}s"))
+                    ]
+                    .align_y(CENTER),
+                )
+                .push(
+                    iced::widget::progress_bar(0.0..=token.period as f32, remain as f32).girth(4),
+                );
+        } else {
+            panel = panel.push(detail(format!(
+                "{} · {} digits · {} seconds",
+                token.algorithm(),
+                token.digits,
+                token.period
+            )))
+        }
+        c = c.push(card(panel))
+    }
+    if a.shared() {
+        c = c.push(detail(
+            "Edits and deletion apply in both apps. The app PIN does not block Browser.",
+        ))
+    } else if e.kind == Kind::Login && a.web.is_some() {
+        c = c.push(button(
+            "Share a separate copy…",
+            "ask-publish",
+            Msg::Go(Page::Publish),
+            B::Primary,
+        ))
+    }
+    c.push(button(
+        "Delete item",
+        "ask-delete",
+        Msg::Go(Page::Delete),
+        B::QuietDestructive,
+    ))
+    .into()
+}
+
+fn tools(a: &App) -> El<'_> {
+    column![title("Login keyring",20.),
+ detail("The desktop controls access and encryption at rest. Use a password-protected Login collection."),
+ choice("lock-keyhole","App PIN",if a.has_pin{"On · change or remove"}else{"Off · add a privacy gate"},"pin",Msg::Go(Page::Pin)),
+ choice("file-down","Import","Encrypted backup or login CSV","pick",Msg::Pick),
+ choice("file-lock","Encrypted backup","Private items only · .enzpw","backup",Msg::Go(Page::Export)),
+ card(column![title("Privacy",15.),detail("Locks after 2 minutes idle. Reveals hide on focus loss. Secure copies expire after 30 seconds, but other apps can retain them."),detail(if a.scope.is_some(){"Shared website logins work in the linked default browser profile. The app PIN doesn’t block Browser. Backups include private items only."}else{"Only private items are available on this desktop."})].spacing(7))].spacing(11).into()
+}
+fn pin(a: &App) -> El<'_> {
+    let remove = a.page == Page::RemovePin;
+    let mut c=column![title(if remove{"Remove app PIN?"}else if a.has_pin{"Change app PIN"}else{"Set an app PIN"},21.),
+ detail("A gate for this app only. It does not encrypt the vault or block an authorized browser from using shared website logins.")].spacing(13);
+    if a.has_pin {
+        c = c.push(secret(a, "Current PIN", "", "pin-old", &a.old, Field::Old))
+    }
+    if remove {
+        return c
+            .push(button("Remove PIN", "submit-pin", Msg::Pin, B::Destructive))
+            .into();
+    }
+    c = c
+        .push(secret(
+            a,
+            "New PIN",
+            "6 to 12 digits",
+            "pin-new",
+            &a.pass,
+            Field::New,
+        ))
+        .push(secret(
+            a,
+            "Confirm PIN",
+            "",
+            "pin-repeat",
+            &a.repeat,
+            Field::Confirm,
+        ))
+        .push(action("Save PIN", "submit-pin", Msg::Pin));
+    if a.has_pin {
+        c = c.push(button(
+            "Remove PIN",
+            "remove-pin",
+            Msg::Go(Page::RemovePin),
+            B::QuietDestructive,
+        ))
+    }
+    c.into()
+}
+fn export(a: &App) -> El<'_> {
+    let n = a.private().len();
+    if a.page == Page::ConfirmExport {
+        return column![title("Save encrypted backup?",20.),detail(format!("Includes {n} private items, including notes, keys and authenticator seeds. Shared website logins and browser records are excluded.")),
+ card(detail("Keep the separate backup password safe. Neither your system login nor the app PIN can recover it.")),
+ action("Choose a new file…","export-now",Msg::ConfirmExport),button("Cancel","cancel",Msg::Back,B::Ghost)].spacing(15).into();
+    }
+    column![title("Encrypted backup",21.),detail("Private items only. Shared logins are excluded. Use a separate password of 14 or more characters. It cannot be recovered."),
+ secret(a,"Backup password","","passphrase",&a.pass,Field::New),
+ secret(a,"Confirm password","","confirm",&a.repeat,Field::Confirm),
+ action("Review backup","review-backup",Msg::Export),detail("XChaCha20-Poly1305 · Argon2id")].spacing(14).into()
+}
+fn import(a: &App) -> El<'_> {
+    if let Some(p) = &a.proposal {
+        let mut rows = Column::new().spacing(4);
+        for e in &p.items {
+            let mut summary = column![title(&e.name, 15.), detail(e.subtitle())].width(Fill);
+            if e.kind == Kind::Login && !e.account.is_empty() {
+                summary = summary.push(detail(&e.account))
+            }
+            rows = rows.push(
+                row![mark(e.kind.glyph()), summary]
+                    .align_y(CENTER)
+                    .spacing(10),
+            )
+        }
+        return column![
+            title("Review import", 21.),
+            detail(format!(
+                "{} new · {} skipped. Adds private items only. No existing record is replaced.",
+                p.items.len(),
+                p.skipped
+            )),
+            rows,
+            action("Add to Login", "import", Msg::Import),
+            button("Cancel", "cancel", Msg::Back, B::Ghost)
+        ]
+        .spacing(13)
+        .into();
+    }
+    let mut c = column![title(
+        if a.is_csv() {
+            "Import logins"
+        } else {
+            "Restore a backup"
+        },
+        20.
+    )]
+    .spacing(12);
+    if let Some(name) = a
+        .import
+        .as_deref()
+        .and_then(|p| p.file_name())
+        .and_then(|s| s.to_str())
+        .filter(|s| {
+            s.len() <= 160
+                && !s.chars().any(|c| {
+                    c.is_control() || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
+                })
+        })
+    {
+        c = c.push(line(name))
+    }
+    if a.is_csv() {
+        c=c.push(detail("CSV contains plaintext passwords. Other apps can read the file. Import only a file you selected and trust. Supported columns: name, url, username, password. Use public HTTPS origins, without query strings.")).push(card(detail("No notes or TOTP secrets in CSV. Keep the original private and remove it when you no longer need it.")))
+    } else {
+        c = c
+            .push(detail(
+                "Enter the original backup password. Nothing is saved before your review.",
+            ))
+            .push(secret(
+                a,
+                "Backup password",
+                "",
+                "passphrase",
+                &a.pass,
+                Field::New,
+            ));
+    }
+    c.push(action("Preview items", "preview", Msg::Review))
+        .into()
+}

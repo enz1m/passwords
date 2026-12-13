@@ -1,0 +1,70 @@
+[package]
+name = "enz-passwords"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+description = "Native enzUI Password Manager for the desktop login collection"
+repository = "https://github.com/enz1m/passwords"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+async-io = "2"
+rustix = {version = "1", features = ["time","fs","process"]}
+tokio = {version = "1", features = ["net","time","rt","macros","sync"]}
+iced = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a", features = ["tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "wayland-dlopen", "wayland-decorations", "svg", "a11y", "tokio"], default-features = false }
+enzui-core = { features = ["accesskit","portal-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "ef391aeff1281bd151aa698daf9c65a54260764b" }
+enzui-theme = { git = "https://github.com/enz1m/enzui.git", rev = "ef391aeff1281bd151aa698daf9c65a54260764b" }
+enzui-widgets = { features = ["application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "ef391aeff1281bd151aa698daf9c65a54260764b" }
+serde_json = "1"
+dirs = "5"
+oo7 = "=0.7.3"
+zbus = {version="=6.3.0",default-features=false,features=["tokio","proxy"]}
+ashpd = {version="=0.14.3",default-features=false,features=["tokio","file_chooser"]}
+enzui-clipboard-runtime = {git="https://github.com/enz1m/enzui.git",rev="ef391aeff1281bd151aa698daf9c65a54260764b",default-features=false}
+enzui-security = {git="https://github.com/enz1m/enzui.git",rev="ef391aeff1281bd151aa698daf9c65a54260764b"}
+serde = {version="1",features=["derive"]}
+argon2 = {version="0.5.3",features=["zeroize"]}
+chacha20poly1305 = "0.10.1"
+zeroize = {version="1.9",features=["derive"]}
+getrandom = "0.3"
+hmac = "0.12"
+sha1 = "0.10"
+sha2 = "0.10"
+subtle = "2"
+data-encoding = "2"
+url = "2"
+percent-encoding = "2"
+tempfile = "3"
+
+[dev-dependencies]
+iced_test = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a" }
+iced_runtime = { git = "https://github.com/enz1m/enzim-iced.git", rev = "2c35c2f0acee4ba6196640b16e3cce02d51b614a" }
+
+[profile.release]
+opt-level = 2
+debug = 0
+strip = "debuginfo"
+codegen-units = 24
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+correctness = { level = "deny", priority = -1 }
+unwrap_used = "warn"
+
+[patch.crates-io]
+zbus_macros = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
+zbus_names = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
+zvariant = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
+zvariant_derive = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
+zvariant_utils = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
+zbus = { git = "https://github.com/enz1m/enzim-zbus.git", rev = "e182645b56d15e637bb6c8144f99ebfa7f900716" }
+winit = { git = "https://github.com/enz1m/enzim-winit.git", rev = "405e1caca89357f6da20eafe7ed8abc686567092" }
+
+[features]
+x11 = ["iced/x11", "enzui-widgets/x11"]
