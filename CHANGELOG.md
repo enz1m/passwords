@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Available in 10 more languages.
+
 ## 0.2.0
 
 Manage private entries in Login, generate verification codes, review imports,
