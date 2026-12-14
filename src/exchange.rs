@@ -1,5 +1,5 @@
 //! Only encrypted backups leave the app. Incoming provider CSV is opt-in, logins only.
-use crate::{guard::kdf, model::*};
+use crate::{guard::kdf, i18n, model::*};
 use chacha20poly1305::{KeyInit, XChaCha20Poly1305, XNonce, aead::AeadInPlace};
 use std::{
     fs::OpenOptions,
@@ -111,10 +111,17 @@ pub fn route(uri: &str) -> Result<PathBuf> {
 pub async fn choose(export: bool) -> Result<PathBuf> {
     use ashpd::desktop::file_chooser::{FileFilter, SelectedFiles};
     const FAIL: &str = "File chooser unavailable. Check your desktop portal.";
-    let backup = FileFilter::new("Passwords backup").glob("*.enzpw");
+    let backup_label = i18n::tr("Passwords backup");
+    let csv_label = i18n::tr("Login CSV");
+    let title = i18n::tr(if export {
+        "Save encrypted backup"
+    } else {
+        "Review a backup or login CSV"
+    });
+    let backup = FileFilter::new(&backup_label).glob("*.enzpw");
     let request = if export {
         SelectedFiles::save_file()
-            .title("Save encrypted backup")
+            .title(title.as_str())
             .current_name("passwords.enzpw")
             .modal(true)
             .filter(backup)
@@ -122,11 +129,11 @@ pub async fn choose(export: bool) -> Result<PathBuf> {
             .await
     } else {
         SelectedFiles::open_file()
-            .title("Review a backup or login CSV")
+            .title(title.as_str())
             .multiple(false)
             .modal(true)
             .filter(backup)
-            .filter(FileFilter::new("Login CSV").glob("*.csv"))
+            .filter(FileFilter::new(&csv_label).glob("*.csv"))
             .send()
             .await
     }

@@ -1,5 +1,6 @@
 use crate::{
     app::{App, Field, Msg, Page, input},
+    i18n,
     model::{Entry, Kind},
     store::Issue,
 };
@@ -26,7 +27,7 @@ use iced::{
 type El<'a> = Element<'a, Msg>;
 const CENTER: Align = Align::Center;
 fn title<'a>(s: impl Into<String>, size: f32) -> El<'a> {
-    text(s.into())
+    text(i18n::tr(&s.into()))
         .font(Font {
             weight: font::Weight::Semibold,
             ..Font::default()
@@ -37,7 +38,7 @@ fn title<'a>(s: impl Into<String>, size: f32) -> El<'a> {
         .into()
 }
 fn detail<'a>(s: impl Into<String>) -> El<'a> {
-    text(s.into())
+    text(i18n::tr(&s.into()))
         .size(13)
         .style(|t| text::Style {
             color: Some(palette(t).text_muted),
@@ -45,7 +46,7 @@ fn detail<'a>(s: impl Into<String>) -> El<'a> {
         .into()
 }
 fn line<'a>(s: impl Into<String>) -> El<'a> {
-    text(s.into())
+    text(i18n::tr(&s.into()))
         .size(12)
         .style(|t| text::Style {
             color: Some(palette(t).text_muted),
@@ -55,22 +56,23 @@ fn line<'a>(s: impl Into<String>) -> El<'a> {
         .into()
 }
 fn icon<'a>(name: &'static str, id: &'static str, tip: &'static str, m: Msg) -> El<'a> {
+    let tip = i18n::tr(tip);
     enz_toolbar_icon(name, m)
         .size(32., 18.)
         .id(Id::new(id))
-        .aria_label(tip)
+        .aria_label(tip.clone())
         .tooltip(tip)
         .into_element()
 }
 fn button<'a>(s: &'static str, id: &'static str, m: Msg, style: B) -> El<'a> {
-    enz_button(s, m)
+    enz_button(i18n::tr(s), m)
         .kind(style)
         .id(Id::new(id))
         .size(BS::Xl)
         .into_element()
 }
 fn action<'a>(s: &'static str, id: &'static str, m: Msg) -> El<'a> {
-    enz_button(s, m)
+    enz_button(i18n::tr(s), m)
         .kind(B::Accent)
         .id(Id::new(id))
         .size(BS::Xl)
@@ -129,9 +131,10 @@ fn choice<'a>(
     id: impl Into<String>,
     m: Msg,
 ) -> El<'a> {
+    let name = i18n::tr(name);
     let r = row![
         mark(glyph),
-        column![title(name, 15.), line(description)]
+        column![title(name.clone(), 15.), line(description)]
             .spacing(2)
             .width(Fill),
         enz_icon("chevron-right")
@@ -156,7 +159,7 @@ fn field<'a>(
     v: &'a str,
     f: Field,
 ) -> El<'a> {
-    enz_text_field(label, hint, v, move |s| input(f, s))
+    enz_text_field(i18n::tr(label), i18n::tr(hint), v, move |s| input(f, s))
         .size(FS::Lg)
         .id(Id::new(id))
         .into_element()
@@ -175,8 +178,8 @@ fn secret<'a>(
         a.revealed == Some(f),
         Msg::Toggle(f),
     )
-    .label(label)
-    .placeholder(hint)
+    .label(i18n::tr(label))
+    .placeholder(i18n::tr(hint))
     .size(FS::Lg)
     .id(Id::new(id))
     .edit_menu(false)
@@ -216,7 +219,7 @@ pub fn root(a: &App) -> El<'_> {
                 Page::Delete => "Delete item",
                 _ => "Passwords",
             };
-            let mut bar = enz_title_bar().title(name).id("passwords-title");
+            let mut bar = enz_title_bar().title(i18n::tr(name)).id("passwords-title");
             if a.data.is_some() {
                 if a.page != Page::Home && a.busy.is_none() {
                     bar = bar.leading(icon("arrow-left", "back", "Back", Msg::Back))
@@ -259,7 +262,7 @@ fn body(a: &App) -> El<'_> {
             .push(container(title(label, 16.)).center_x(Fill));
     } else {
         if let Some(note) = a.message {
-            c = c.push(card(text(note).size(13)))
+            c = c.push(card(text(i18n::tr(note)).size(13)))
         }
         c=c.push(match a.page{
  Page::Locked|Page::Fatal|Page::Problem(_)=>locked(a),
@@ -294,6 +297,7 @@ fn locked(a: &App) -> El<'_> {
             "Open your Login keyring. Other apps with keyring access may also read these items.",
         ),
     };
+    let desc = i18n::tr(desc);
     let mut c = column![
         Space::new().height(if a.size.height < 460. { 20. } else { 52. }),
         emblem(),
@@ -305,11 +309,11 @@ fn locked(a: &App) -> El<'_> {
     .width(Fill);
     if a.page == Page::Locked && a.has_pin {
         c = c.push(
-            enz_text_field("", "App PIN", &a.old, |s| input(Field::Old, s))
+            enz_text_field("", i18n::tr("App PIN"), &a.old, |s| input(Field::Old, s))
                 .id(Id::new("pin-old"))
                 .secure(true)
                 .size(FS::Lg)
-                .submit_action("Open", Msg::Open)
+                .submit_action(i18n::tr("Open"), Msg::Open)
                 .submit_action_id(Id::new("pin-open"))
                 .into_element(),
         );
@@ -349,9 +353,11 @@ fn home(a: &App) -> El<'_> {
                 },
                 21.
             ),
-            text("Save passwords, keys, notes and verification codes in the Login keyring.")
-                .size(14)
-                .align_x(CENTER),
+            text(i18n::tr(
+                "Save passwords, keys, notes and verification codes in the Login keyring."
+            ))
+            .size(14)
+            .align_x(CENTER),
             action("Add an item", "add", Msg::Go(Page::Add)),
             button("Import a file", "pick", Msg::Pick, B::Ghost)
         ]
@@ -361,7 +367,7 @@ fn home(a: &App) -> El<'_> {
     }
     let search = enz_search_field(&a.query, |s| input(Field::Filter, s))
         .id(Id::new("search"))
-        .placeholder("Search items")
+        .placeholder(i18n::tr("Search items"))
         .on_clear(input(Field::Filter, String::new()))
         .size(FS::Lg)
         .width(Fill)
@@ -369,9 +375,12 @@ fn home(a: &App) -> El<'_> {
     c = c.push(search).push(
         row![
             title(if q.is_empty() { "All items" } else { "Results" }, 19.),
-            detail(total.to_string()),
+            detail(i18n::format(
+                "passwords-item-count",
+                &[("count", (total as u64).into())],
+            )),
             Space::new().width(Fill),
-            enz_button("New", Msg::Go(Page::Add))
+            enz_button(i18n::tr("New"), Msg::Go(Page::Add))
                 .icon("plus")
                 .id(Id::new("add"))
                 .size(BS::Lg)
@@ -392,11 +401,14 @@ fn home(a: &App) -> El<'_> {
     for (i, e) in matches {
         let shared = a.public_index(i);
         let subtitle = if shared {
-            format!("Shared · {}", e.site)
+            i18n::format("passwords-shared-site", &[("site", e.site.as_str().into())])
         } else if e.kind == Kind::Login && a.scope.is_some() {
-            format!("Private · {}", e.site)
+            i18n::format(
+                "passwords-private-site",
+                &[("site", e.site.as_str().into())],
+            )
         } else {
-            e.subtitle().to_owned()
+            i18n::tr(e.subtitle())
         };
         rows = rows.push(choice(
             if shared { "globe" } else { e.kind.glyph() },
@@ -517,11 +529,11 @@ fn editor(a: &App) -> El<'_> {
         if kind == Kind::Login {
             c = c.push(
                 enz_button(
-                    if e.value.is_empty() {
+                    i18n::tr(if e.value.is_empty() {
                         "Generate password"
                     } else {
                         "Generate replacement"
-                    },
+                    }),
                     Msg::Generate,
                 )
                 .kind(B::Ghost)
@@ -537,7 +549,7 @@ fn editor(a: &App) -> El<'_> {
                 .push(
                     enz_text_area(buf, Msg::Note)
                         .id(Id::new("note"))
-                        .label("Note · visible while editing")
+                        .label(i18n::tr("Note · visible while editing"))
                         .area_height(166.)
                         .max_length(16384)
                         .edit_menu(false)
@@ -719,7 +731,7 @@ fn item(a: &App) -> El<'_> {
                     row![
                         title(format!("{x} {y}"), 29.),
                         Space::new().width(Fill),
-                        detail(format!("{remain}s"))
+                        detail(i18n::seconds(remain))
                     ]
                     .align_y(CENTER),
                 )
@@ -727,11 +739,10 @@ fn item(a: &App) -> El<'_> {
                     iced::widget::progress_bar(0.0..=token.period as f32, remain as f32).girth(4),
                 );
         } else {
-            panel = panel.push(detail(format!(
-                "{} · {} digits · {} seconds",
+            panel = panel.push(detail(i18n::code_details(
                 token.algorithm(),
                 token.digits,
-                token.period
+                token.period,
             )))
         }
         c = c.push(card(panel))
@@ -768,7 +779,7 @@ fn tools(a: &App) -> El<'_> {
 fn pin(a: &App) -> El<'_> {
     let remove = a.page == Page::RemovePin;
     let mut c=column![title(if remove{"Remove app PIN?"}else if a.has_pin{"Change app PIN"}else{"Set an app PIN"},21.),
- detail("A gate for this app only. It does not encrypt the vault or block an authorized browser from using shared website logins.")].spacing(13);
+ detail("Only locks this app’s screen. It does not encrypt the vault or block an authorized browser from using shared website logins.")].spacing(13);
     if a.has_pin {
         c = c.push(secret(a, "Current PIN", "", "pin-old", &a.old, Field::Old))
     }
@@ -808,7 +819,10 @@ fn pin(a: &App) -> El<'_> {
 fn export(a: &App) -> El<'_> {
     let n = a.private().len();
     if a.page == Page::ConfirmExport {
-        return column![title("Save encrypted backup?",20.),detail(format!("Includes {n} private items, including notes, keys and authenticator seeds. Shared website logins and browser records are excluded.")),
+        return column![title("Save encrypted backup?",20.),detail(i18n::format(
+                "passwords-backup-includes",
+                &[("count", (n as u64).into())],
+            )),
  card(detail("Keep the separate backup password safe. Neither your system login nor the app PIN can recover it.")),
  action("Choose a new file…","export-now",Msg::ConfirmExport),button("Cancel","cancel",Msg::Back,B::Ghost)].spacing(15).into();
     }
@@ -833,11 +847,7 @@ fn import(a: &App) -> El<'_> {
         }
         return column![
             title("Review import", 21.),
-            detail(format!(
-                "{} new · {} skipped. Adds private items only. No existing record is replaced.",
-                p.items.len(),
-                p.skipped
-            )),
+            detail(i18n::import_summary(p.items.len(), p.skipped)),
             rows,
             action("Add to Login", "import", Msg::Import),
             button("Cancel", "cancel", Msg::Back, B::Ghost)

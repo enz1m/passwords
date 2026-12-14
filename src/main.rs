@@ -2,6 +2,7 @@
 mod app;
 mod exchange;
 mod guard;
+mod i18n;
 mod model;
 mod otp;
 mod store;
@@ -16,12 +17,14 @@ fn main() -> iced::Result {
         app_shell::{DesktopApplicationIdentity, ShellLayout},
         single_instance::{InstanceStart, SingleInstance},
     };
+    let localizer = i18n::from_environment();
     let mut dark = None;
     for arg in std::env::args_os().skip(1) {
         match arg.to_str() {
             Some("--help" | "-h") => {
                 println!(
-                    "enz-passwords [--light | --dark] [--version | --check]\nOpen the native manager. Import and export are available only through the UI."
+                    "{}",
+                    localizer.text("passwords-cli-help").replace("\\n", "\n")
                 );
                 return Ok(());
             }
@@ -37,13 +40,11 @@ fn main() -> iced::Result {
                 {
                     std::process::exit(1)
                 }
-                println!(
-                    "Passwords · internal TOTP check passed · no bus, vault or files accessed"
-                );
+                println!("{}", localizer.text("passwords-cli-check"));
                 return Ok(());
             }
             _ => {
-                eprintln!("Unsupported option. No files or records accepted on the command line.");
+                eprintln!("{}", localizer.text("passwords-cli-unsupported"));
                 std::process::exit(2)
             }
         }
@@ -52,16 +53,17 @@ fn main() -> iced::Result {
         && std::env::var_os("WAYLAND_SOCKET").is_none()
         && !(cfg!(feature = "x11") && std::env::var_os("DISPLAY").is_some())
     {
-        eprintln!("Passwords needs a graphical session. No vault accessed.");
+        eprintln!("{}", localizer.text("passwords-cli-no-display"));
         std::process::exit(1)
     }
     if rustix::process::set_dumpable_behavior(rustix::process::DumpableBehavior::NotDumpable)
         .is_err()
     {
-        eprintln!("Unable to protect this process. No vault accessed.");
+        eprintln!("{}", localizer.text("passwords-cli-no-dump"));
         std::process::exit(1)
     }
-    std::panic::set_hook(Box::new(|_| eprintln!("Passwords stopped unexpectedly.")));
+    let panic = localizer.text("passwords-cli-panic");
+    std::panic::set_hook(Box::new(move |_| eprintln!("{panic}")));
     let desktop = match SingleInstance::start(APP_ID) {
         InstanceStart::Forwarded => return Ok(()),
         InstanceStart::Owner(owner, _) => owner,
@@ -70,7 +72,7 @@ fn main() -> iced::Result {
         std::process::exit(1)
     };
     let Ok(_lock) = guard::secure_dir(&dir) else {
-        eprintln!("Check the private settings directory or close another Passwords window.");
+        eprintln!("{}", localizer.text("passwords-cli-settings"));
         std::process::exit(1)
     };
     let owner = std::sync::Mutex::new(Some(desktop));
@@ -80,7 +82,7 @@ fn main() -> iced::Result {
         min_size: Some(app::MIN),
         ..identity.window_settings(ShellLayout::TitlebarContent)
     });
-    enzui_widgets::app_setup::run(
+    enzui_widgets::app_setup::run_with_services(
         iced::application(
             move || {
                 let desktop = owner
@@ -93,9 +95,10 @@ fn main() -> iced::Result {
             app::App::update,
             view::root,
         )
-        .title("Passwords")
+        .title(|_: &app::App| i18n::tr("Passwords"))
         .theme(app::App::theme)
         .subscription(app::App::subscriptions)
         .window(window),
+        enzui_widgets::app_setup::AppServices::default().localizer(i18n::from_environment()),
     )
 }
