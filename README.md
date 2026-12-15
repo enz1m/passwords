@@ -4,8 +4,8 @@ Keep logins, verification codes, keys and notes in your desktop Login keyring. G
 
 ## Install
 
-On enzimOS with the enzimOS Flatpak remote configured, run
-`flatpak install enzimos dev.enzim.Passwords` and open Passwords.
+On enzimOS with the enzim Apps Flatpak remote configured, run
+`flatpak install enzim dev.enzim.Passwords` and open Passwords.
 
 ## Storage
 
