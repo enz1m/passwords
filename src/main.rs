@@ -29,7 +29,7 @@ fn main() -> iced::Result {
                 return Ok(());
             }
             Some("--version") => {
-                println!("enz-passwords {}", env!("CARGO_PKG_VERSION"));
+                println!("enzim-passwords {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
             Some("--light") => dark = Some(false),

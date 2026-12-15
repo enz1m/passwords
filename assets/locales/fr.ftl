@@ -1,5 +1,5 @@
 passwords-app-name = Mots de passe
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nOuvre le gestionnaire natif. L’importation et l’exportation sont disponibles uniquement dans l’interface.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nOuvre le gestionnaire natif. L’importation et l’exportation sont disponibles uniquement dans l’interface.
 passwords-cli-check = Mots de passe · vérification TOTP interne réussie · aucun accès au bus, au coffre ou aux fichiers
 passwords-cli-unsupported = Option non prise en charge. Aucun fichier ni enregistrement n’est accepté sur la ligne de commande.
 passwords-cli-no-display = Mots de passe nécessite une session graphique. Aucun accès au coffre.

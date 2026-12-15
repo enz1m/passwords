@@ -1,5 +1,5 @@
 passwords-app-name = Contraseñas
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nAbre el gestor nativo. La importación y la exportación solo están disponibles en la interfaz.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nAbre el gestor nativo. La importación y la exportación solo están disponibles en la interfaz.
 passwords-cli-check = Contraseñas · comprobación interna de TOTP superada · sin acceso al bus, la caja fuerte ni los archivos
 passwords-cli-unsupported = Opción no compatible. No se aceptan archivos ni registros en la línea de comandos.
 passwords-cli-no-display = Contraseñas necesita una sesión gráfica. No se accedió a la caja fuerte.

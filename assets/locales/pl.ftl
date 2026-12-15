@@ -1,5 +1,5 @@
 passwords-app-name = Hasła
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nOtwiera natywny menedżer. Import i eksport są dostępne tylko w interfejsie.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nOtwiera natywny menedżer. Import i eksport są dostępne tylko w interfejsie.
 passwords-cli-check = Hasła · wewnętrzne sprawdzenie TOTP zakończone · brak dostępu do magistrali, sejfu i plików
 passwords-cli-unsupported = Nieobsługiwana opcja. Wiersz poleceń nie przyjmuje plików ani rekordów.
 passwords-cli-no-display = Hasła wymagają sesji graficznej. Brak dostępu do sejfu.

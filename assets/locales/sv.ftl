@@ -1,5 +1,5 @@
 passwords-app-name = Lösenord
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nÖppnar det inbyggda hanteringsprogrammet. Import och export är endast tillgängliga via gränssnittet.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nÖppnar det inbyggda hanteringsprogrammet. Import och export är endast tillgängliga via gränssnittet.
 passwords-cli-check = Lösenord · intern TOTP-kontroll godkänd · ingen åtkomst till buss, valv eller filer
 passwords-cli-unsupported = Alternativet stöds inte. Inga filer eller poster accepteras på kommandoraden.
 passwords-cli-no-display = Lösenord kräver en grafisk session. Ingen åtkomst till valvet.

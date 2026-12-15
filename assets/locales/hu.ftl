@@ -1,5 +1,5 @@
 passwords-app-name = Jelszavak
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nMegnyitja a natív kezelőt. Az importálás és exportálás csak a felhasználói felületen érhető el.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nMegnyitja a natív kezelőt. Az importálás és exportálás csak a felhasználói felületen érhető el.
 passwords-cli-check = Jelszavak · a belső TOTP-ellenőrzés sikeres · nem történt hozzáférés a sínhez, a tárolóhoz vagy fájlokhoz
 passwords-cli-unsupported = Nem támogatott kapcsoló. A parancssor nem fogad fájlokat vagy rekordokat.
 passwords-cli-no-display = A Jelszavak grafikus munkamenetet igényel. Nem történt hozzáférés a tárolóhoz.

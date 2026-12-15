@@ -2,7 +2,7 @@ use std::process::Command;
 
 #[test]
 fn unsupported_arguments_are_never_echoed() {
-    let output = Command::new(env!("CARGO_BIN_EXE_enz-passwords"))
+    let output = Command::new(env!("CARGO_BIN_EXE_enzim-passwords"))
         .arg("--unsupported-test-option")
         .output()
         .expect("run Passwords");
@@ -16,7 +16,7 @@ fn unsupported_arguments_are_never_echoed() {
 
 #[test]
 fn self_check_does_not_require_a_desktop() {
-    let output = Command::new(env!("CARGO_BIN_EXE_enz-passwords"))
+    let output = Command::new(env!("CARGO_BIN_EXE_enzim-passwords"))
         .env_clear()
         .arg("--check")
         .output()

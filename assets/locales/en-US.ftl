@@ -1,5 +1,5 @@
 passwords-app-name = Passwords
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nOpen the native manager. Import and export are available only through the UI.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nOpen the native manager. Import and export are available only through the UI.
 passwords-cli-check = Passwords · internal TOTP check passed · no bus, vault or files accessed
 passwords-cli-unsupported = Unsupported option. No files or records accepted on the command line.
 passwords-cli-no-display = Passwords needs a graphical session. No vault accessed.

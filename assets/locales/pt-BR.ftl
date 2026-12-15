@@ -1,5 +1,5 @@
 passwords-app-name = Senhas
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nAbre o gerenciador nativo. Importação e exportação estão disponíveis somente pela interface.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nAbre o gerenciador nativo. Importação e exportação estão disponíveis somente pela interface.
 passwords-cli-check = Senhas · verificação interna de TOTP aprovada · nenhum acesso ao barramento, cofre ou arquivos
 passwords-cli-unsupported = Opção não compatível. Nenhum arquivo ou registro é aceito pela linha de comando.
 passwords-cli-no-display = O Senhas precisa de uma sessão gráfica. Nenhum acesso ao cofre.

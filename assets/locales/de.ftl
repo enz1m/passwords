@@ -1,5 +1,5 @@
 passwords-app-name = Passwörter
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nÖffnet die native Verwaltung. Import und Export sind nur über die Oberfläche verfügbar.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nÖffnet die native Verwaltung. Import und Export sind nur über die Oberfläche verfügbar.
 passwords-cli-check = Passwörter · interne TOTP-Prüfung bestanden · kein Zugriff auf Bus, Tresor oder Dateien
 passwords-cli-unsupported = Option nicht unterstützt. Dateien oder Einträge werden nicht über die Befehlszeile angenommen.
 passwords-cli-no-display = Passwörter benötigt eine grafische Sitzung. Kein Zugriff auf den Tresor.

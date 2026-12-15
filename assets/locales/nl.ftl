@@ -1,5 +1,5 @@
 passwords-app-name = Wachtwoorden
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nOpent het native beheerprogramma. Importeren en exporteren is alleen mogelijk via de interface.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nOpent het native beheerprogramma. Importeren en exporteren is alleen mogelijk via de interface.
 passwords-cli-check = Wachtwoorden · interne TOTP-controle geslaagd · geen toegang tot bus, kluis of bestanden
 passwords-cli-unsupported = Niet-ondersteunde optie. Bestanden of records worden niet via de opdrachtregel geaccepteerd.
 passwords-cli-no-display = Wachtwoorden heeft een grafische sessie nodig. Geen toegang tot de kluis.

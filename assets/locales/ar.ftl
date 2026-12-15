@@ -1,5 +1,5 @@
 passwords-app-name = كلمات المرور
-passwords-cli-help = enz-passwords [--light | --dark] [--version | --check]\nيفتح مدير كلمات المرور الأصلي. الاستيراد والتصدير متاحان من الواجهة فقط.
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\nيفتح مدير كلمات المرور الأصلي. الاستيراد والتصدير متاحان من الواجهة فقط.
 passwords-cli-check = كلمات المرور · نجح فحص TOTP الداخلي · لم يتم الوصول إلى الناقل أو الخزنة أو الملفات
 passwords-cli-unsupported = خيار غير مدعوم. لا تُقبل ملفات أو سجلات في سطر الأوامر.
 passwords-cli-no-display = يحتاج كلمات المرور إلى جلسة رسومية. لم يتم الوصول إلى الخزنة.

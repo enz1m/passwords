@@ -38,7 +38,7 @@ pub(crate) fn from_environment() -> Localizer {
 pub(crate) fn tr(source: &str) -> String {
     let key = match source {
         "Passwords" => "passwords-app-name",
-        "enz-passwords [--light | --dark] [--version | --check]\nOpen the native manager. Import and export are available only through the UI." => {
+        "enzim-passwords [--light | --dark] [--version | --check]\nOpen the native manager. Import and export are available only through the UI." => {
             "passwords-cli-help"
         }
         "Passwords · internal TOTP check passed · no bus, vault or files accessed" => {
