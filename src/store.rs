@@ -9,7 +9,7 @@ use std::time::Duration;
 pub const LABEL: &str = "Passwords · private records";
 pub const ATTRS: [(&str, &str); 2] = [
     ("application", crate::APP_ID),
-    ("schema", "org.enzimos.Passwords.document.v1"),
+    ("schema", "dev.enzim.Passwords.document.v1"),
 ];
 const LOGIN: &str = "/org/freedesktop/secrets/collection/login";
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

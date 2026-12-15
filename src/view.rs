@@ -187,7 +187,7 @@ fn secret<'a>(
 }
 fn emblem<'a>() -> El<'a> {
     svg(svg::Handle::from_memory(
-        &include_bytes!("../assets/org.enzimos.Passwords.svg")[..],
+        &include_bytes!("../assets/dev.enzim.Passwords.svg")[..],
     ))
     .width(68)
     .height(68)

@@ -11,7 +11,7 @@ mod tests;
 mod view;
 mod web_logins;
 mod web_ui;
-const APP_ID: &str = "org.enzimos.Passwords";
+const APP_ID: &str = "dev.enzim.Passwords";
 fn main() -> iced::Result {
     use enzui_widgets::{
         app_shell::{DesktopApplicationIdentity, ShellLayout},

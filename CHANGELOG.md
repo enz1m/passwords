@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+The app ID is now dev.enzim.Passwords.
+
 ## 0.2.1
 
 Available in 10 more languages.

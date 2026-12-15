@@ -19,8 +19,8 @@ the existing default alias, and requires the oo7 Login object path. The Flatpak 
 record, other collection, portal fallback, session collection or passwordless
 app keyring is created or inspected. The private search uses both fixed attributes:
 
-    application = org.enzimos.Passwords
-    schema      = org.enzimos.Passwords.document.v1
+    application = dev.enzim.Passwords
+    schema      = dev.enzim.Passwords.document.v1
     label       = Passwords · private records
 
 An additional xdg:content-type is accepted only if application/octet-stream,
