@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+The app command is now enzim-passwords, and integration with the desktop uses the dev.enzim service names.
+
 ## 0.2.2
 
 The app ID is now dev.enzim.Passwords.
