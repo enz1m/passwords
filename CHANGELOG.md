@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+Screen readers can now see and read the app. The app now uses the 26.08 Freedesktop runtime.
+
 ## 0.2.3
 
 The app command is now enzim-passwords, and integration with the desktop uses the dev.enzim service names.
