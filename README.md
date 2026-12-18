@@ -2,6 +2,8 @@
 
 Keep logins, verification codes, keys and notes in your desktop Login keyring. Generate passwords, review CSV imports and save encrypted backups of private entries.
 
+[Passwords guide](https://enzim.dev/docs/apps/passwords)
+
 ## Install
 
 On enzimOS with the enzim Apps Flatpak remote configured, run
