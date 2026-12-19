@@ -1,0 +1,263 @@
+passwords-app-name = 密码
+passwords-cli-help = enzim-passwords [--light | --dark] [--version | --check]\n打开原生密码管理器。导入和导出仅可通过界面使用。
+passwords-cli-check = 密码 · 内部 TOTP 检查已通过 · 未访问总线、保险库或文件
+passwords-cli-unsupported = 不支持的选项。命令行上不接受任何文件或记录。
+passwords-cli-no-display = 密码需要图形会话。未访问保险库。
+passwords-cli-no-dump = 无法保护此进程。没有访问保险库。
+passwords-cli-panic = 密码意外停止。
+passwords-cli-settings = 请检查私有设置目录，或关闭另一个密码窗口。
+
+passwords-add-item = 添加一个项目
+passwords-share-login = 共享登录
+passwords-new-login = 新建登录
+passwords-edit-login = 编辑登录
+passwords-new-key = 新建密钥
+passwords-edit-key = 编辑密钥
+passwords-new-note = 新建安全笔记
+passwords-edit-note = 编辑安全笔记
+passwords-new-authenticator = 新建验证器
+passwords-edit-authenticator = 编辑验证器
+passwords-settings = 设置
+passwords-app-pin = 应用程序PIN
+passwords-backup = 备份
+passwords-import = 导入
+passwords-item = 项目
+passwords-delete-item = 删除项目
+passwords-back = 返回
+passwords-refresh-shared = 刷新共享登录
+passwords-settings-tools = 设置、导入和备份
+passwords-lock-now = 立即锁定 (Ctrl+L)
+passwords-share-copy-title = 共享单独的副本吗？
+passwords-share-copy-description = 将网站、标题、账户和密码复制到共享登录存储。验证码保持私密。原始项目保持独立，因此以后对其的更改不会同步。
+passwords-share-copy-browser = 默认 Enzim Browser 配置文件无需应用 PIN 即可使用共享登录。
+passwords-create-shared-copy = 创建共享副本
+passwords-cancel = 取消
+passwords-delete-title = 删除此项目？
+passwords-delete-shared = 从密码和关联的浏览器中删除此登录。此操作无法撤销。
+passwords-delete-private = 该项目（包括任何验证密钥）将从登录中移除。此操作无法撤销。
+passwords-delete = 删除
+passwords-settings-unavailable = 设置不可用
+passwords-settings-unavailable-advice = 请检查私有设置文件夹。未请求任何记录。
+passwords-welcome-back = 欢迎回来
+passwords-enter-pin-open = 输入你的应用 PIN 以打开密码。
+passwords-locked = 密码已锁定
+passwords-locked-advice = 打开你的登录密钥环。其他具有密钥环访问权限的应用程序也可以读取这些项目。
+passwords-open = 打开
+passwords-unlock-desktop = 使用桌面解锁
+passwords-try-again = 再试一次
+passwords-open-login = 打开登录
+passwords-your-login-keyring = 你的登录密钥环
+passwords-your-private-items = 你的私有项目
+passwords-empty-description = 将密码、密钥、笔记和验证码保存在登录密钥环中。
+passwords-import-file = 导入文件
+passwords-search-items = 搜索项目
+passwords-all-items = 所有项目
+passwords-results = 结果
+passwords-item-count = { $count }
+passwords-new = 新建
+passwords-no-matches = 没有匹配的项目。尝试一个标题、账户或网站。
+passwords-shared-site = 共享 · { $site }
+passwords-private-site = 私有 · { $site }
+passwords-saving-prompt = 你要保存什么？
+passwords-website-login = 网站登录
+passwords-shared-with-browser = 与 Enzim Browser 共享
+passwords-shared-unavailable-refresh = 共享登录不可用。从主列表中刷新。
+passwords-private-login = 私有登录
+passwords-private-login-description = 仅在密码中 · 可选验证码
+passwords-login = 登录
+passwords-login-description = 网站、密码和可选代码
+passwords-key = 密钥
+passwords-key-description = API 令牌或软件许可证
+passwords-secure-note = 安全注释
+passwords-note-description = 跨多行的私有文本
+passwords-authenticator = 验证器
+passwords-authenticator-description = 基于时间的验证码
+passwords-title = 标题
+passwords-title-hint = 给它起个名字
+passwords-website-origin = 网站·保存HTTPS来源
+passwords-reference = 参考
+passwords-account = 账户
+passwords-optional = 可选
+passwords-key-or-token = 密钥或令牌
+passwords-password = 密码
+passwords-generate-password = 生成密码
+passwords-generate-replacement = 生成替换
+passwords-note-editing = 笔记 · 编辑时可见
+passwords-hide-note = 隐藏注释
+passwords-note-editor-hint = 编辑器会在你输入时显示笔记。
+passwords-note-hidden = 笔记已隐藏
+passwords-write-note = 编写笔记
+passwords-reveal-to-edit = 显示以编辑
+passwords-shared-editor-note = 与默认 Enzim Browser 配置文件共享。应用 PIN 不会阻止浏览器。请将验证码保存在验证器中。
+passwords-setup-key = 设置密钥
+passwords-verification-key-optional = 验证密钥·可选
+passwords-code-hint = 与其登录名一起保存的代码不是一个单独的因素。将恢复代码保存在其他地方。
+passwords-save-shared-login = 保存共享登录信息
+passwords-save-to-login = 保存到登录
+passwords-note = 笔记
+passwords-hide = 隐藏
+passwords-reveal = 显示
+passwords-copy-30 = 复制并保留 30 秒
+passwords-reopen-item = 重新打开此项目。
+passwords-shared-browser = 共享 · Enzim Browser
+passwords-edit = 编辑
+passwords-website = 网站
+passwords-copy-account = 复制账户
+passwords-verification-code = 验证码
+passwords-show-hide-code = 显示或隐藏代码
+passwords-copy-code = 复制代码
+passwords-code-seconds = { $seconds }s
+passwords-code-details = { $algorithm } · { $digits ->
+        [one]{ $digits } 数字
+       *[other]{ $digits } 数字
+    }
+    · { $period ->
+        [one]{ $period } 第二
+       *[other]{ $period } 秒
+    }
+passwords-shared-edit-note = 编辑和删除会应用于两个应用。应用 PIN 不会阻止浏览器。
+passwords-share-copy-action = 分享一个单独的副本…
+passwords-login-keyring = 登录密钥环
+passwords-login-keyring-description = 桌面控制静态访问和加密。使用受密码保护的登录集合。
+passwords-pin-on = 开启 · 更改或删除
+passwords-pin-off = 关闭·添加隐私门
+passwords-import-description = 加密备份或登录 CSV
+passwords-encrypted-backup = 加密备份
+passwords-backup-description = 仅限私有项目 · .enzpw
+passwords-privacy = 隐私
+passwords-privacy-description = 闲置 2 分钟后锁定。失去焦点时隐藏已显示的内容。安全副本 30 秒后过期，但其他应用可能保留副本。
+passwords-privacy-shared = 共享网站登录可在关联的默认浏览器配置文件中使用。应用 PIN 不会阻止浏览器。备份仅包含私有项目。
+passwords-privacy-private = 此桌面仅提供私有项目。
+passwords-remove-pin-title = 移除应用 PIN？
+passwords-change-pin = 更改应用 PIN
+passwords-set-pin = 设置应用 PIN
+passwords-pin-screen-only = 仅锁定此应用的屏幕。不会加密保险库，也不会阻止已授权的浏览器使用共享网站登录。
+passwords-current-pin = 当前 PIN
+passwords-remove-pin = 删除 PIN
+passwords-new-pin = 新 PIN
+passwords-pin-digits = 6 至 12 位数字
+passwords-confirm-pin = 确认 PIN
+passwords-save-pin = 保存 PIN
+passwords-save-backup-title = 保存加密备份吗？
+passwords-backup-includes = { $count ->
+        [one] 包含 { $count } 个私有项目，包括笔记、密钥和验证器种子。不包含共享网站登录和浏览器记录。
+       *[other] 包含 { $count } 个私有项目，包括笔记、密钥和验证器种子。不包含共享网站登录和浏览器记录。
+    }
+passwords-backup-password-warning = 确保单独的备份密码安全。你的系统登录名和应用 PIN 都无法恢复它。
+passwords-choose-new-file = 选择一个新文件…
+passwords-export-description = 仅限私有项目。不包含共享登录。请使用至少 14 个字符的独立密码。该密码无法恢复。
+passwords-backup-password = 备份密码
+passwords-confirm-password = 确认密码
+passwords-review-backup = 查看备份
+passwords-review-import = 审核导入
+passwords-import-summary = { $added ->
+        [one]{ $added } 新项目
+       *[other]{ $added } 新项目
+    }
+    · { $skipped ->
+        [one]{ $skipped } 跳过的项目
+       *[other]{ $skipped } 跳过的项目
+    }
+    Adds private items only. No existing record is replaced.
+passwords-add-to-login = 添加到登录
+passwords-import-logins = 导入登录信息
+passwords-restore-backup = 恢复备份
+passwords-csv-warning = CSV 包含明文密码。其他应用程序可以读取该文件。仅导入您选择并信任的文件。支持的列：名称、url、用户名、密码。使用公共 HTTPS 来源，不带查询字符串。
+passwords-csv-note = CSV 中没有注释或 TOTP 秘密。将原始文件保留为私有，并在不再需要时将其删除。
+passwords-restore-description = 输入原始备份密码。在您进行审核之前不会保存任何内容。
+passwords-preview-items = 预览项目
+
+passwords-web-sharing-unavailable = 网站共享在此桌面上不可用。
+passwords-reload-shared-first = 首先重新加载共享登录。
+passwords-saving-shared = 正在保存共享登录…
+passwords-refreshing-shared = 正在刷新共享登录…
+passwords-opening-login = 正在打开登录…
+passwords-saving-login = 保存到登录…
+passwords-shared-updated = 共享登录已更新。
+passwords-saved-login = 保存到登录。
+passwords-pin-updated = 应用 PIN 已更新。
+passwords-pin-removed = 应用 PIN 已删除。
+passwords-backup-saved = 已保存加密备份。
+passwords-copied-30 = 复制最多 30 秒。其他应用程序可能会保留副本。
+passwords-clipboard-unavailable = 安全剪贴板不可用。没有任何内容被发送到普通剪贴板。
+passwords-enter-digits = 输入 6 至 12 位数字。
+passwords-checking-pin = 检查 PIN…
+passwords-pin-check-unavailable = PIN 检查不可用。
+passwords-matching-pins = 输入 6 到 12 位数字的匹配 PIN。
+passwords-settings-save-failed = 无法保存私有设置。
+passwords-wait-next-code = 等待下一个代码。
+passwords-copying-securely = 安全复制…
+passwords-checking-file = 正在检查文件…
+passwords-file-read-failed = 无法读取该文件。
+passwords-same-backup-password = 选择相同的密码两次。
+passwords-choosing-backup = 选择备份文件…
+passwords-encryption-unavailable = 加密不可用。
+passwords-too-long = 太长了。使用较短的值。
+passwords-generated = 生成了 32 个字符的密码。
+passwords-reload-shared-list = 首先从列表中重新加载共享登录。
+passwords-choose-file = 选择一个文件…
+passwords-matching-backup-passwords = 使用至少 14 个字符的匹配密码。
+passwords-no-private-backup = 没有可备份的私有项目。不包含共享登录。
+passwords-updating-pin = 正在更新 PIN…
+
+passwords-invalid-document = 这不是有效的密码文档。
+passwords-randomness-unavailable = 安全随机性不可用。
+passwords-invalid-origin = 使用完整的 HTTPS 地址，无需凭据、查询或片段。
+passwords-title-account-limits = 输入最多 96 字节的标题和最多 160 字节的账户。
+passwords-check-origin = 检查网站来源。
+passwords-enter-origin = 输入 HTTPS 来源，例如https://example.org.
+passwords-note-limit = 输入最多 16 KiB 的注释。
+passwords-add-totp-key = 添加 TOTP 设置密钥。
+passwords-secret-limit = 输入密码或密钥，最多 4 个 KiB，不换行。
+passwords-document-limit = 仅支持最多 500 个项目的密码 v1 文档。
+passwords-item-exists = 该项目已经存在。改为编辑它。
+passwords-vault-limit = 此保险库超出 512 KiB 限制。
+passwords-nothing-new = 没有可导入的新项目。现有项目已保留。
+passwords-import-limit = 导入将超过 500 个项目。
+passwords-invalid-totp = 使用 Base32 设置键或 otpauth://totp URI。支持：SHA1/256/512、6/8 位、30/60 秒。
+
+passwords-keyring-unavailable = 密钥环不可用
+passwords-login-locked = 登录已被锁定
+passwords-access-denied = 未授予访问权限
+passwords-unsupported-keyring = 不支持的密钥环
+passwords-vault-changed = 保险库已更改
+passwords-vault-open-failed = 无法打开此保险库
+passwords-keyring-no-reply = 密钥环未响应
+passwords-keyring-missing-advice = 使用 oo7 登录到 enzimOS 会话，然后重试。没有打开本地副本。
+passwords-keyring-locked-advice = 使用桌面提示解锁登录。密码永远不会询问你的系统密码。
+passwords-keyring-denied-advice = 请求被取消或拒绝。不使用替代存储。
+passwords-keyring-unsupported-advice = 需要现有的登录集合和加密的 Secret Service 会话。
+passwords-keyring-conflict-advice = 重新加载以查看最新保存的版本。冲突的记录永远不会默默地合并。
+passwords-keyring-damaged-advice = 意外的项目或数据格式。什么都不会被取代。在继续之前检查你的密钥环。
+passwords-keyring-timeout-advice = 在尝试其他更改之前重新打开以验证最新保存的状态。
+
+passwords-invalid-backup = 备份密码错误、文件不受支持或备份损坏。
+passwords-invalid-csv = 使用 UTF-8 CSV：名称、网址、用户名、密码。每行一次登录。
+passwords-read-file-advice = 选择您拥有的一个小本地文件。链接和特殊文件被拒绝。
+passwords-write-file-advice = 在可写文件夹中选择新的 .enzpw 文件名。没有任何内容被覆盖。
+passwords-backup-password-length = 备份密码至少使用 14 个字符。
+passwords-flush-unconfirmed = 文件已写入，但无法确认磁盘刷新。
+passwords-file-chooser-unavailable = 文件选择器不可用。检查你的桌面门户。
+passwords-backup-filter = 密码备份
+passwords-save-encrypted-backup = 保存加密备份
+passwords-review-backup-csv = 查看备份或登录 CSV
+passwords-login-csv = 登录 CSV
+passwords-selection-cancelled = 文件选择已取消。
+passwords-csv-row-limit = 一次最多查看 500 个登录行。
+passwords-csv-logins-only = CSV 必须仅包含登录名。导入前删除注释和 TOTP 数据。
+
+passwords-private-settings-unavailable = 私有设置不可用。请检查目录权限并关闭其他实例。
+passwords-pin-not-accepted = PIN 未被接受。五次失败尝试后将暂停访问一分钟。
+passwords-key-derivation-failed = 无法派生安全密钥。
+passwords-too-many-attempts = 尝试次数太多。稍等一下，然后重试。
+passwords-use-digits = 使用 6 至 12 位数字。
+
+passwords-web-unavailable = 共享登录需要解锁的 oo7 登录集合和加密访问。没有使用后备。
+passwords-web-invalid = 意外的网站登录文档。未尝试自动修复。
+passwords-web-stale = 共享登录已更改。继续之前重新打开密码。
+passwords-web-busy = 共享登录正忙或不可用。重新打开以验证保存的版本。
+passwords-web-field-limits = 使用网站标题、账户和单行密码（标题 96 字节，账户 160，密码 4096）。
+passwords-web-exact-origin = 共享登录需要精确的 HTTPS 来源。
+passwords-web-duplicate = 密码中已存在相同网站和账户的登录。请改为编辑该登录。
+passwords-web-limit = 共享网站登录次数超过 512 KiB。
+passwords-share-code-excluded = 只有没有附加代码的网站登录才能共享。
