@@ -9,7 +9,9 @@ static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
     let mut catalog = CatalogBuilder::new();
     for (locale, source) in CATALOGS {
         if locale == "en-US" {
-            catalog.add_resource(locale, source).expect("valid English catalog");
+            catalog
+                .add_resource(locale, source)
+                .expect("valid English catalog");
         } else if let Err(error) = catalog.add_resource(locale, source) {
             eprintln!("warning: skipping invalid locale {locale:?}: {error}");
         }
