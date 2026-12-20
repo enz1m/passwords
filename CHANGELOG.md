@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- This update includes enzUI support for clearing search fields and more even borders around full-width content.
+
 ## 0.2.4
 
 Screen readers can now see and read the app. The app now uses the 26.08 Freedesktop runtime.
