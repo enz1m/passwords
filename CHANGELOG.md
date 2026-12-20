@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- Choose About Passwords from the menu to see the app version, licence, website and source code.
+
 ## 0.2.5
 
 - This update includes enzUI support for clearing search fields and more even borders around full-width content.
