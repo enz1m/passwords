@@ -194,6 +194,9 @@ fn emblem<'a>() -> El<'a> {
     .into()
 }
 pub fn root(a: &App) -> El<'_> {
+    crate::about::INFO.host(a.about_open, main_view(a), Msg::AppAbout)
+}
+fn main_view(a: &App) -> El<'_> {
     let shell = enz_app_shell(move || body(a))
         .tokens(ShellTokens::default().gap(0.))
         .layout(ShellLayout::TitlebarContent)
@@ -247,7 +250,17 @@ pub fn root(a: &App) -> El<'_> {
                         .width(Fill),
                 )
             }
-            bar.into_element()
+            bar.actions(
+                vec![crate::about::INFO.action(Msg::AppAbout(
+                    enzui_widgets::about_dialog::AboutAction::Show,
+                ))],
+                Msg::AboutMenu(!a.about_menu),
+            )
+            .action_inline_limit(0)
+            .overflow_open(a.about_menu)
+            .action_dismiss(Msg::AboutMenu(false))
+            .action_menu_id_prefix("passwords-actions")
+            .into_element()
         })
         .on_close(Msg::Close)
         .on_window_gesture(Msg::Win);

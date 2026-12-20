@@ -102,6 +102,8 @@ pub enum Field {
 }
 #[derive(Clone)]
 pub enum Msg {
+    AboutMenu(bool),
+    AppAbout(enzui_widgets::about_dialog::AboutAction),
     NewPrivate,
     Publish,
     ReloadWeb,
@@ -157,6 +159,8 @@ pub enum Outcome {
 pub struct App {
     pub scope: Option<Scope>,
     pub web: Option<Library>,
+    pub about_menu: bool,
+    pub about_open: bool,
     pub writing_web: bool,
     pub page: Page,
     pub size: Size,
@@ -243,6 +247,8 @@ impl App {
         let mut a = Self {
             scope: Scope::current(),
             web: None,
+            about_menu: false,
+            about_open: false,
             writing_web: false,
             page: Page::Locked,
             size: SIZE,
@@ -865,6 +871,14 @@ impl App {
             }
         }
         match m {
+            Msg::AboutMenu(open) => {
+                self.about_menu = open;
+                return Task::none();
+            }
+            Msg::AppAbout(event) => {
+                self.about_menu = false;
+                return event.update(&mut self.about_open);
+            }
             Msg::Win(WindowCommand::Close) | Msg::Close => {
                 self.lock();
                 return iced::exit();
