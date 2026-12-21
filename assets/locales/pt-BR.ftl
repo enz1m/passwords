@@ -254,3 +254,4 @@ passwords-web-exact-origin = Os logins compartilhados exigem uma origem HTTPS ex
 passwords-web-duplicate = O mesmo site e a mesma conta já existem no Senhas. Edite esse login.
 passwords-web-limit = Os logins de sites compartilhados excedem 512 KiB.
 passwords-share-code-excluded = Somente um login de site sem código anexado pode ser compartilhado.
+passwords-idle-draft-warning = As alterações não salvas serão perdidas quando Senhas for bloqueado em 1 minuto. Salve o item para mantê-lo.

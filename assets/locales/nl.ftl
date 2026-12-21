@@ -254,3 +254,4 @@ passwords-web-exact-origin = Gedeelde inlogs vereisen een exacte HTTPS-oorsprong
 passwords-web-duplicate = Dezelfde website en hetzelfde account bestaan al in Wachtwoorden. Bewerk die inlog in plaats daarvan.
 passwords-web-limit = Gedeelde website-inlogs overschrijden 512 KiB.
 passwords-share-code-excluded = Alleen een website-inlog zonder gekoppelde code kan worden gedeeld.
+passwords-idle-draft-warning = Niet-opgeslagen wijzigingen gaan verloren wanneer Wachtwoorden over 1 minuut vergrendelt. Sla je item op om het te behouden.

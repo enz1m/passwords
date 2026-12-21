@@ -260,3 +260,4 @@ passwords-web-exact-origin = Login bersama memerlukan asal HTTPS yang tepat.
 passwords-web-duplicate = Situs web dan akun yang sama sudah ada di Kata Sandi. Edit login itu sebagai gantinya.
 passwords-web-limit = Login situs web bersama melebihi 512 KiB.
 passwords-share-code-excluded = Hanya login situs web tanpa kode terlampir yang dapat dibagikan.
+passwords-idle-draft-warning = Perubahan yang belum disimpan akan hilang saat Kata Sandi terkunci dalam 1 menit. Simpan item Anda untuk mempertahankannya.

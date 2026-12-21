@@ -254,3 +254,4 @@ passwords-web-exact-origin = Geteilte Zugänge erfordern einen exakten HTTPS-Urs
 passwords-web-duplicate = Dieselbe Website und dasselbe Konto sind bereits in Passwörter vorhanden. Bearbeite stattdessen diesen Zugang.
 passwords-web-limit = Geteilte Website-Zugänge überschreiten 512 KiB.
 passwords-share-code-excluded = Nur ein Website-Zugang ohne angehängten Code kann geteilt werden.
+passwords-idle-draft-warning = Ungespeicherte Änderungen gehen verloren, wenn Passwörter in 1 Minute gesperrt wird. Speichern Sie den Eintrag, um ihn zu behalten.

@@ -247,3 +247,4 @@ passwords-web-exact-origin = Delade inloggningar kräver ett exakt HTTPS-ursprun
 passwords-web-duplicate = Samma webbplats och konto finns redan i Lösenord. Redigera den inloggningen i stället.
 passwords-web-limit = Delade webbplatsinloggningar överskrider 512 KiB.
 passwords-share-code-excluded = Endast en webbplatsinloggning utan kopplad kod kan delas.
+passwords-idle-draft-warning = Osparade ändringar går förlorade när Lösenord låses om 1 minut. Spara objektet för att behålla det.

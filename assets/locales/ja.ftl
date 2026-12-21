@@ -260,3 +260,4 @@ passwords-web-exact-origin = 共有ログインには正確な HTTPS 起点が�
 passwords-web-duplicate = 同じ Web サイトとアカウントがすでにパスワードに存在します。代わりにそのログインを編集してください。
 passwords-web-limit = 共有 Web サイトへのログインが 512 KiB を超えています。
 passwords-share-code-excluded = コードが添付されていない Web サイトのログインのみを共有できます。
+passwords-idle-draft-warning = 1分後にパスワードがロックされると、未保存の変更は失われます。保持するには項目を保存してください。

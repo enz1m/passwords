@@ -264,3 +264,4 @@ passwords-web-exact-origin = Udostępnione loginy wymagają dokładnego źródł
 passwords-web-duplicate = Ta sama witryna i konto już istnieją w Hasłach. Zamiast tego edytuj ten login.
 passwords-web-limit = Udostępnione loginy do witryn przekraczają 512 KiB.
 passwords-share-code-excluded = Można udostępnić tylko login do witryny bez dołączonego kodu.
+passwords-idle-draft-warning = Niezapisane zmiany zostaną utracone, gdy Hasła zablokuje się za 1 minutę. Zapisz element, aby go zachować.

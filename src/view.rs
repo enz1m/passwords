@@ -227,7 +227,7 @@ fn main_view(a: &App) -> El<'_> {
                 if a.page != Page::Home && a.busy.is_none() {
                     bar = bar.leading(icon("arrow-left", "back", "Back", Msg::Back))
                 }
-                let mut actions = row![Space::new().width(Fill)].align_y(CENTER).spacing(2);
+                let mut actions = row![].align_y(CENTER).spacing(2);
                 if a.page == Page::Home && a.busy.is_none() {
                     if a.scope.is_some() {
                         actions = actions.push(icon(
@@ -244,11 +244,7 @@ fn main_view(a: &App) -> El<'_> {
                         Msg::Go(Page::Tools),
                     ))
                 }
-                bar = bar.push(
-                    actions
-                        .push(icon("lock", "lock", "Lock now (Ctrl+L)", Msg::Lock))
-                        .width(Fill),
-                )
+                bar = bar.push(actions.push(icon("lock", "lock", "Lock now (Ctrl+L)", Msg::Lock)))
             }
             bar.actions(
                 vec![crate::about::INFO.action(Msg::AppAbout(

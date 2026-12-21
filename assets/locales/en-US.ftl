@@ -261,3 +261,4 @@ passwords-web-exact-origin = Shared logins require an exact HTTPS origin.
 passwords-web-duplicate = The same website and account already exist in Passwords. Edit that login instead.
 passwords-web-limit = Shared website logins exceed 512 KiB.
 passwords-share-code-excluded = Only a website login without an attached code can be shared.
+passwords-idle-draft-warning = Unsaved changes will be lost when Passwords locks in 1 minute. Save your item to keep it.

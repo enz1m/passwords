@@ -261,3 +261,4 @@ passwords-web-exact-origin = 共享登录需要精确的 HTTPS 来源。
 passwords-web-duplicate = 密码中已存在相同网站和账户的登录。请改为编辑该登录。
 passwords-web-limit = 共享网站登录次数超过 512 KiB。
 passwords-share-code-excluded = 只有没有附加代码的网站登录才能共享。
+passwords-idle-draft-warning = 密码将在 1 分钟后锁定，届时未保存的更改将丢失。请保存您的项目以保留更改。

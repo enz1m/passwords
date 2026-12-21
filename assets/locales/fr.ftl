@@ -254,3 +254,4 @@ passwords-web-exact-origin = Les identifiants partagés nécessitent une origine
 passwords-web-duplicate = Le même site web et le même compte existent déjà dans Mots de passe. Modifiez plutôt cet identifiant.
 passwords-web-limit = Les identifiants de sites web partagés dépassent 512 Kio.
 passwords-share-code-excluded = Seul un identifiant de site web sans code associé peut être partagé.
+passwords-idle-draft-warning = Les modifications non enregistrées seront perdues lorsque Mots de passe se verrouillera dans 1 minute. Enregistrez votre élément pour le conserver.

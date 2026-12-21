@@ -30,6 +30,8 @@ use zeroize::Zeroize;
 pub const SIZE: Size = Size::new(384., 556.);
 pub const MIN: Size = Size::new(320., 408.);
 pub const IDLE: i64 = 120;
+pub const IDLE_DRAFT_WARNING: &str =
+    "Unsaved changes will be lost when Passwords locks in 1 minute. Save your item to keep it.";
 pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -181,6 +183,7 @@ pub struct App {
     pub message: Option<&'static str>,
     pub busy: Option<&'static str>,
     pub last: i64,
+    pub lock_warned: bool,
     pub generation: u64,
     cancel: Option<iced::task::Handle>,
     desktop: SingleInstance,
@@ -269,6 +272,7 @@ impl App {
             message: None,
             busy: None,
             last: boot(),
+            lock_warned: false,
             generation: 0,
             cancel: None,
             desktop,
@@ -372,6 +376,18 @@ impl App {
     pub fn sensitive(&self) -> bool {
         self.data.is_some() || self.busy.is_some() || !self.old.is_empty()
     }
+    pub fn has_unsaved_editor_draft(&self) -> bool {
+        self.page == Page::Editor
+            && (!self.edit.name.trim().is_empty()
+                || !self.edit.site.trim().is_empty()
+                || !self.edit.account.trim().is_empty()
+                || !self.edit.value.trim().is_empty()
+                || !self.edit.otp.trim().is_empty()
+                || self
+                    .note
+                    .as_ref()
+                    .is_some_and(|buf| !buf.text().trim().is_empty()))
+    }
     pub fn subscriptions(&self) -> Subscription<Msg> {
         let mut s = vec![
             self.themes.subscription().map(|t| Msg::Theme(Box::new(t))),
@@ -402,6 +418,7 @@ impl App {
     fn change(&mut self, p: Page) {
         self.mask();
         self.message = None;
+        self.lock_warned = false;
         if p != Page::Editor {
             self.edit = Entry::default();
             self.writing_web = false
@@ -857,16 +874,19 @@ impl App {
         use Page::*;
         let t = boot();
         self.time = now();
+        let explicit_or_session = matches!(
+            &m,
+            Msg::Close | Msg::Win(WindowCommand::Close) | Msg::Session(_) | Msg::Lock
+        );
         if self.sensitive() && t - self.last >= IDLE {
-            self.lock();
-            if !matches!(
-                &m,
-                Msg::Close
-                    | Msg::Win(WindowCommand::Close)
-                    | Msg::Session(_)
-                    | Msg::Theme(_)
-                    | Msg::Done(..)
-            ) {
+            if !explicit_or_session && self.has_unsaved_editor_draft() && !self.lock_warned {
+                self.lock_warned = true;
+                self.last = t - IDLE + 60;
+                let _ = self.say(IDLE_DRAFT_WARNING);
+            } else {
+                self.lock();
+            }
+            if !explicit_or_session && !matches!(&m, Msg::Theme(_) | Msg::Done(..)) {
                 return Task::none();
             }
         }
@@ -954,6 +974,7 @@ impl App {
             return Task::none();
         }
         self.last = t;
+        self.lock_warned = false;
         match m {
             Msg::Activity => Task::none(),
             Msg::Back => self.back(),
@@ -1060,3 +1081,78 @@ impl App {
     }
 }
 const PIN_WORK: &str = "Updating PIN…";
+
+#[cfg(test)]
+mod idle_draft_tests {
+    use super::*;
+
+    #[test]
+    fn idle_auto_lock_warns_before_discarding_unsaved_editor_draft() {
+        let dir = tempfile::tempdir().unwrap();
+        let guard = Guard::at(dir.path().join("pin"));
+        let (mut app, _) = App::base(SingleInstance::standalone(), Some(true), guard);
+        app.data = Some(store::Snapshot::decode(None).unwrap());
+        app.change(Page::Editor);
+        app.edit.name = "Work email".into();
+        assert!(app.has_unsaved_editor_draft());
+
+        // First idle expiry warns and preserves the draft for 1 more minute.
+        app.last = boot() - IDLE;
+        let _ = app.update(Msg::Refresh);
+        assert_eq!(app.page, Page::Editor);
+        assert_eq!(app.edit.name, "Work email");
+        assert_eq!(app.message, Some(IDLE_DRAFT_WARNING));
+        assert!(app.lock_warned);
+
+        // Second idle expiry after the grace period locks normally.
+        app.last = boot() - IDLE;
+        let _ = app.update(Msg::Refresh);
+        assert_eq!(app.page, Page::Locked);
+        assert!(app.data.is_none());
+    }
+
+    #[test]
+    fn explicit_lock_close_and_session_events_bypass_draft_warning() {
+        for msg in [
+            Msg::Lock,
+            Msg::Close,
+            Msg::Win(WindowCommand::Close),
+            Msg::Session(session_monitor::SessionEvent {
+                state: session_monitor::SessionState::Running,
+                screensaver_active: true,
+                ack: None,
+            }),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let guard = Guard::at(dir.path().join("pin"));
+            let (mut app, _) = App::base(SingleInstance::standalone(), Some(true), guard);
+            app.data = Some(store::Snapshot::decode(None).unwrap());
+            app.change(Page::Editor);
+            app.edit.name = "Work email".into();
+            app.last = boot() - IDLE;
+
+            let _ = app.update(msg);
+            assert_eq!(app.page, Page::Locked);
+            assert!(app.data.is_none());
+        }
+    }
+
+    #[test]
+    fn a_session_event_after_idle_still_locks() {
+        let dir = tempfile::tempdir().unwrap();
+        let guard = Guard::at(dir.path().join("pin"));
+        let (mut app, _) = App::base(SingleInstance::standalone(), Some(true), guard);
+        app.data = Some(store::Snapshot::decode(None).unwrap());
+        app.change(Page::Editor);
+        app.edit.name = "Work email".into();
+        app.last = boot() - IDLE;
+
+        let _ = app.update(Msg::Session(session_monitor::SessionEvent {
+            state: session_monitor::SessionState::Running,
+            screensaver_active: false,
+            ack: None,
+        }));
+        assert_eq!(app.page, Page::Locked);
+        assert!(app.data.is_none());
+    }
+}

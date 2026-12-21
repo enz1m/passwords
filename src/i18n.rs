@@ -182,6 +182,9 @@ pub(crate) fn tr(source: &str) -> String {
             "passwords-privacy-shared"
         }
         "Only private items are available on this desktop." => "passwords-privacy-private",
+        "Unsaved changes will be lost when Passwords locks in 1 minute. Save your item to keep it." => {
+            "passwords-idle-draft-warning"
+        }
         "Remove app PIN?" => "passwords-remove-pin-title",
         "Change app PIN" => "passwords-change-pin",
         "Set an app PIN" => "passwords-set-pin",
@@ -438,7 +441,7 @@ mod tests {
     fn catalogs_cover_english_and_resolve_every_message() {
         let english = messages(CATALOGS[0].1);
         let expected_arguments = arguments(CATALOGS[0].1);
-        assert_eq!(english.len(), 238);
+        assert_eq!(english.len(), 239);
         for (locale, source) in CATALOGS {
             assert_eq!(messages(source), english, "{locale} message coverage");
             assert_eq!(arguments(source), expected_arguments, "{locale} arguments");

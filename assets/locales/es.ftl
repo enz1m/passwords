@@ -254,3 +254,4 @@ passwords-web-exact-origin = Los inicios de sesión compartidos requieren un ori
 passwords-web-duplicate = El mismo sitio web y la misma cuenta ya existen en Contraseñas. Edita ese inicio de sesión en su lugar.
 passwords-web-limit = Los inicios de sesión de sitios web compartidos superan los 512 KiB.
 passwords-share-code-excluded = Solo se puede compartir un inicio de sesión de sitio web sin un código asociado.
+passwords-idle-draft-warning = Los cambios sin guardar se perderán cuando Contraseñas se bloquee en 1 minuto. Guarda el elemento para conservarlo.
