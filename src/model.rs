@@ -149,6 +149,19 @@ impl Entry {
             self.kind.name()
         }
     }
+    /// The account and the website in one line, which tells two logins for the
+    /// same website apart. A long account is cut, so the website stays visible.
+    pub fn place(&self) -> String {
+        const ACCOUNT: usize = 32;
+        if self.site.is_empty() || self.account.is_empty() {
+            return self.subtitle().trim_start_matches("https://").into();
+        }
+        let mut account: String = self.account.chars().take(ACCOUNT).collect();
+        if account.len() < self.account.len() {
+            account.push('…');
+        }
+        format!("{account} · {}", self.site.trim_start_matches("https://"))
+    }
     /// What makes two items the same one. A login is one account on one site.
     fn identity(&self) -> (Kind, &str, &str, String) {
         let name = match self.kind {

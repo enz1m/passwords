@@ -11,6 +11,7 @@
 - The import button says how many logins it adds and is above the list.
 - Passwords holds up to 5000 items, ten times as many as before.
 - Search finds items by several words in any order, such as a site and an account, and ignores accents.
+- The list shows the account next to the website, so two logins for the same site can be told apart.
 
 ## 0.2.7 — 2026-12-22
 

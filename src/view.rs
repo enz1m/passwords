@@ -190,7 +190,7 @@ fn choice<'a>(
     .spacing(11)
     .align_y(CENTER);
     enz_list_row_surface(r, m)
-        .label(name.to_owned())
+        .label(format!("{name}, {}", i18n::tr(description)))
         .row_height(two_lines(57.))
         .outer_gutter(0.)
         .content_padding(5.)
@@ -509,15 +509,13 @@ fn home(a: &App) -> El<'_> {
     }
     let row = |(i, e): (usize, &Entry)| {
         let shared = a.public_index(i);
+        let place = e.place();
         let subtitle = if shared {
-            i18n::format("passwords-shared-site", &[("site", e.site.as_str().into())])
+            i18n::format("passwords-shared-site", &[("site", place.into())])
         } else if e.kind == Kind::Login && a.scope.is_some() {
-            i18n::format(
-                "passwords-private-site",
-                &[("site", e.site.as_str().into())],
-            )
+            i18n::format("passwords-private-site", &[("site", place.into())])
         } else {
-            i18n::tr(e.subtitle())
+            i18n::tr(&place)
         };
         choice(
             if shared { "globe" } else { e.kind.glyph() },
