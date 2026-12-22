@@ -81,6 +81,14 @@ fn action<'a>(s: &'static str, id: &'static str, m: Msg) -> El<'a> {
         .fill_width(true)
         .into_element()
 }
+/// The one step on a centred page, only as wide as its label.
+fn step<'a>(s: &'static str, id: &'static str, m: Msg) -> El<'a> {
+    enz_button(i18n::tr(s), m)
+        .kind(B::Accent)
+        .id(Id::new(id))
+        .size(BS::Xl)
+        .into_element()
+}
 fn card<'a>(content: impl Into<El<'a>>) -> El<'a> {
     container(content)
         .width(Fill)
@@ -357,7 +365,7 @@ fn locked(a: &App) -> El<'_> {
                 .into_element(),
         );
     } else if a.page != Page::Fatal {
-        c = c.push(action(
+        c = c.push(step(
             match a.page {
                 Page::Problem(Issue::Locked) => "Unlock with desktop",
                 Page::Problem(_) => "Try again",
@@ -397,7 +405,7 @@ fn home(a: &App) -> El<'_> {
             ))
             .size(14)
             .align_x(CENTER),
-            action("Add an item", "add", Msg::Go(Page::Add)),
+            step("Add an item", "add", Msg::Go(Page::Add)),
             button("Import a file", "pick", Msg::Pick, B::Ghost)
         ]
         .align_x(CENTER)
