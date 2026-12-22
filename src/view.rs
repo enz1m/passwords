@@ -31,6 +31,11 @@ type El<'a> = Element<'a, Msg>;
 fn px(size: f32) -> f32 {
     enzui_theme::text_scale::effective().apply_px(size)
 }
+/// The height of a row that holds a title and a line of text.
+fn two_lines(height: f32) -> f32 {
+    const TEXT: f32 = 40.;
+    height + px(TEXT) - TEXT
+}
 const CENTER: Align = Align::Center;
 fn title<'a>(s: impl Into<String>, size: f32) -> El<'a> {
     text(i18n::tr(&s.into()))
@@ -160,7 +165,7 @@ fn choice<'a>(
     .align_y(CENTER);
     enz_list_row_surface(r, m)
         .label(name.to_owned())
-        .row_height(57.)
+        .row_height(two_lines(57.))
         .outer_gutter(0.)
         .content_padding(5.)
         .id(Id::from(id.into()))
