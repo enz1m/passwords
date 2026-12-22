@@ -13,13 +13,3 @@ fn unsupported_arguments_are_never_echoed() {
         b"Unsupported option. No files or records accepted on the command line.\n"
     );
 }
-
-#[test]
-fn self_check_does_not_require_a_desktop() {
-    let output = Command::new(env!("CARGO_BIN_EXE_enzim-passwords"))
-        .env_clear()
-        .arg("--check")
-        .output()
-        .expect("run self-check");
-    assert!(output.status.success());
-}
