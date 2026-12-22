@@ -213,7 +213,14 @@ fn secret<'a>(
     v: &'a str,
     f: Field,
 ) -> El<'a> {
-    enz_secure_field(
+    let submit = match a.page {
+        // Enter never removes anything, so not on the page that removes the PIN.
+        Page::Pin => Some(Msg::Pin),
+        Page::Export => Some(Msg::Export),
+        Page::Import => Some(Msg::Review),
+        _ => None,
+    };
+    let field = enz_secure_field(
         v,
         move |s| input(f, s),
         a.revealed == Some(f),
@@ -223,7 +230,11 @@ fn secret<'a>(
     .placeholder(i18n::tr(hint))
     .size(FS::Lg)
     .id(Id::new(id))
-    .edit_menu(false)
+    .edit_menu(false);
+    match submit {
+        Some(submit) => field.on_submit(submit),
+        None => field,
+    }
     .into_element()
 }
 fn emblem<'a>() -> El<'a> {

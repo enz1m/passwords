@@ -326,6 +326,8 @@ impl App {
         let (mut s, t) = Self::base(desktop, dark, guard);
         let open = if s.page == Page::Locked && !s.has_pin {
             s.connect()
+        } else if s.asks_pin() {
+            focus("pin-old")
         } else {
             Task::none()
         };
@@ -1071,6 +1073,18 @@ impl App {
         Task::none()
     }
     pub fn update(&mut self, m: Msg) -> Task<Msg> {
+        let asked = self.asks_pin();
+        let task = self.handle(m);
+        if self.asks_pin() && !asked {
+            return task.chain(focus("pin-old"));
+        }
+        task
+    }
+    /// Whether the locked page is ready for the PIN.
+    fn asks_pin(&self) -> bool {
+        self.page == Page::Locked && self.has_pin && self.busy.is_none() && self.asking.is_none()
+    }
+    fn handle(&mut self, m: Msg) -> Task<Msg> {
         use Page::*;
         let t = boot();
         self.time = now();

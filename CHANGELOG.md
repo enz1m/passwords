@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Text typed while a message is shown keeps its order. Before, the first letter could end up last, also in a password you can't see. If you recently typed a password into Passwords by hand, check that it is right.
+- The PIN field is ready to type in as soon as Passwords locks or opens, and Enter works in the PIN, backup and import forms.
 - The vault opens again after saving an item when GNOME Keyring stores it.
 - Passwords exported from Chrome and Firefox can be imported. Rows that can't be used are skipped and counted.
 - After an import, Passwords offers to delete the exported file.
