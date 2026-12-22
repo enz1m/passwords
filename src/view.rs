@@ -94,8 +94,11 @@ fn icon<'a>(name: &'static str, id: &'static str, tip: &'static str, m: Msg) -> 
     enz_toolbar_icon(name, m)
         .size(32., 18.)
         .id(Id::new(id))
-        .aria_label(tip.clone())
-        .tooltip(tip)
+        .tooltip(match name {
+            "arrow-left" | "refresh-cw" | "settings" | "eye" | "eye-off" => "",
+            _ => &tip,
+        })
+        .aria_label(tip)
         .into_element()
 }
 fn button<'a>(s: &'static str, id: &'static str, m: Msg, style: B) -> El<'a> {
