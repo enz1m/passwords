@@ -27,6 +27,10 @@ use iced::{
     widget::{Column, Space, column, container, row, svg, text},
 };
 type El<'a> = Element<'a, Msg>;
+/// A text size of this app at the desktop text size.
+fn px(size: f32) -> f32 {
+    enzui_theme::text_scale::effective().apply_px(size)
+}
 const CENTER: Align = Align::Center;
 fn title<'a>(s: impl Into<String>, size: f32) -> El<'a> {
     text(i18n::tr(&s.into()))
@@ -34,14 +38,14 @@ fn title<'a>(s: impl Into<String>, size: f32) -> El<'a> {
             weight: font::Weight::Semibold,
             ..Font::default()
         })
-        .size(size)
+        .size(px(size))
         .wrapping(text::Wrapping::None)
         .ellipsis(text::Ellipsis::End)
         .into()
 }
 fn detail<'a>(s: impl Into<String>) -> El<'a> {
     text(i18n::tr(&s.into()))
-        .size(13)
+        .size(px(13.))
         .style(|t| text::Style {
             color: Some(palette(t).text_muted),
         })
@@ -49,7 +53,7 @@ fn detail<'a>(s: impl Into<String>) -> El<'a> {
 }
 fn line<'a>(s: impl Into<String>) -> El<'a> {
     text(i18n::tr(&s.into()))
-        .size(12)
+        .size(px(12.))
         .style(|t| text::Style {
             color: Some(palette(t).text_muted),
         })
@@ -309,7 +313,7 @@ fn body(a: &App) -> El<'_> {
             .push(container(title(label, 16.)).center_x(Fill));
     } else {
         if let Some(note) = a.message {
-            c = c.push(card(text(i18n::tr(note)).size(13)))
+            c = c.push(card(text(i18n::tr(note)).size(px(13.))))
         }
         c=c.push(match a.page{
  Page::Locked|Page::Fatal|Page::Problem(_)=>locked(a),
@@ -349,7 +353,7 @@ fn locked(a: &App) -> El<'_> {
         Space::new().height(if a.size.height < 460. { 20. } else { 52. }),
         emblem(),
         title(head, 21.),
-        text(desc).size(14).align_x(CENTER)
+        text(desc).size(px(14.)).align_x(CENTER)
     ]
     .align_x(CENTER)
     .spacing(15)
@@ -403,7 +407,7 @@ fn home(a: &App) -> El<'_> {
             text(i18n::tr(
                 "Save passwords, keys, notes and verification codes in the Login keyring."
             ))
-            .size(14)
+            .size(px(14.))
             .align_x(CENTER),
             step("Add an item", "add", Msg::Go(Page::Add)),
             button("Import a file", "pick", Msg::Pick, B::Ghost)
@@ -694,7 +698,9 @@ fn value_row<'a>(a: &App, e: &'a Entry) -> El<'a> {
     card(
         column![
             controls,
-            text(val).size(15).wrapping(text::Wrapping::WordOrGlyph)
+            text(val)
+                .size(px(15.))
+                .wrapping(text::Wrapping::WordOrGlyph)
         ]
         .spacing(4),
     )
@@ -725,12 +731,12 @@ fn item(a: &App) -> El<'_> {
     ]
     .spacing(13);
     if !e.site.is_empty() {
-        c = c.push(column![detail("Website"), text(e.site.as_str()).size(15)].spacing(3))
+        c = c.push(column![detail("Website"), text(e.site.as_str()).size(px(15.))].spacing(3))
     }
     if !e.account.is_empty() {
         c = c.push(
             row![
-                column![detail("Account"), text(e.account.as_str()).size(15)]
+                column![detail("Account"), text(e.account.as_str()).size(px(15.))]
                     .spacing(3)
                     .width(Fill),
                 icon(
