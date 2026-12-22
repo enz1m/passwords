@@ -16,16 +16,16 @@ async-io = "2"
 rustix = {version = "1", features = ["time","fs","process"]}
 tokio = {version = "1", features = ["net","time","rt","macros","sync"]}
 iced = { git = "https://github.com/enz1m/enzim-iced.git", rev = "5b47932b597fbb742290489847b4319b779ca885", features = ["tiny-skia", "crisp", "web-colors", "thread-pool", "linux-theme-detection", "wayland", "wayland-dlopen", "wayland-decorations", "svg", "a11y", "tokio"], default-features = false }
-enzui-core = { features = ["accesskit","portal-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "41cdcf5f80ecd9c4c404efda36bcc94e601f96c9" }
-enzui-theme = { git = "https://github.com/enz1m/enzui.git", rev = "41cdcf5f80ecd9c4c404efda36bcc94e601f96c9" }
-enzui-widgets = { features = ["application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "41cdcf5f80ecd9c4c404efda36bcc94e601f96c9" }
+enzui-core = { features = ["accesskit","portal-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "21f1aa5e796e9ec384622f268b0bb2255d43b8a3" }
+enzui-theme = { git = "https://github.com/enz1m/enzui.git", rev = "21f1aa5e796e9ec384622f268b0bb2255d43b8a3" }
+enzui-widgets = { features = ["application-dbus"], git = "https://github.com/enz1m/enzui.git", rev = "21f1aa5e796e9ec384622f268b0bb2255d43b8a3" }
 serde_json = "1"
 dirs = "5"
 oo7 = "=0.7.3"
 zbus = {version="=6.3.0",default-features=false,features=["tokio","proxy"]}
 ashpd = {version="=0.14.3",default-features=false,features=["tokio","file_chooser"]}
-enzui-clipboard-runtime = {git="https://github.com/enz1m/enzui.git",rev="41cdcf5f80ecd9c4c404efda36bcc94e601f96c9",default-features=false}
-enzui-security = {git="https://github.com/enz1m/enzui.git",rev="41cdcf5f80ecd9c4c404efda36bcc94e601f96c9"}
+enzui-clipboard-runtime = {git="https://github.com/enz1m/enzui.git",rev="21f1aa5e796e9ec384622f268b0bb2255d43b8a3",default-features=false}
+enzui-security = {git="https://github.com/enz1m/enzui.git",rev="21f1aa5e796e9ec384622f268b0bb2255d43b8a3"}
 serde = {version="1",features=["derive"]}
 argon2 = {version="0.5.3",features=["zeroize"]}
 chacha20poly1305 = "0.10.1"
