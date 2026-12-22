@@ -332,16 +332,21 @@ fn main_view(a: &App) -> El<'_> {
     shell.into_element()
 }
 fn body(a: &App) -> El<'_> {
-    let mut c = Column::new().width(Fill).spacing(14);
+    let mut c = Column::new().width(Fill);
     if let Some(label) = a.busy {
         c = c
+            .spacing(14)
             .push(Space::new().height(60))
             .push(container(emblem()).center_x(Fill))
             .push(container(title(label, 16.)).center_x(Fill));
     } else {
-        if let Some(note) = a.message {
-            c = c.push(card(text(i18n::tr(note)).size(px(13.))))
-        }
+        // Always pushed: a page that moves in the tree loses its caret.
+        c = c.push(match a.message {
+            Some(note) => container(card(text(i18n::tr(note)).size(px(13.))))
+                .padding(Padding::ZERO.bottom(14))
+                .into(),
+            None => El::from(Space::new()),
+        });
         c=c.push(match a.page{
  Page::Locked|Page::Fatal|Page::Problem(_)=>locked(a),
  Page::Home=>home(a),Page::Add=>add(a), Page::Detail=>item(a),Page::Editor=>editor(a),
