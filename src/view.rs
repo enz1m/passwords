@@ -435,12 +435,11 @@ fn locked(a: &App) -> El<'_> {
     c.into()
 }
 fn home(a: &App) -> El<'_> {
-    let q = a.query.trim().to_lowercase();
     let mut matches: Vec<_> = a
         .entries()
         .into_iter()
         .enumerate()
-        .filter(|(_, e)| e.matches(&q))
+        .filter(|(_, e)| e.matches(&a.query))
         .collect();
     matches.sort_by_cached_key(|(_, e)| e.name.to_lowercase());
     let total = matches.len();
@@ -478,7 +477,14 @@ fn home(a: &App) -> El<'_> {
         .into_element();
     c = c.push(search).push(
         row![
-            title(if q.is_empty() { "All items" } else { "Results" }, 19.),
+            title(
+                if a.query.trim().is_empty() {
+                    "All items"
+                } else {
+                    "Results"
+                },
+                19.
+            ),
             detail(i18n::format(
                 "passwords-item-count",
                 &[("count", (total as u64).into())],

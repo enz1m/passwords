@@ -1,3 +1,4 @@
+use enzui_core::text_fold::fold;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use url::Url;
@@ -156,16 +157,18 @@ impl Entry {
         };
         (self.kind, &self.account, &self.site, name)
     }
+    /// Whether every word of `q` is in the item, whatever its case or accents.
     pub fn matches(&self, q: &str) -> bool {
-        q.is_empty()
-            || [
+        let text = fold(
+            &[
                 self.name.as_str(),
                 &self.account,
                 &self.site,
                 self.kind.name(),
             ]
-            .iter()
-            .any(|v| v.to_lowercase().contains(q))
+            .join("\n"),
+        );
+        fold(q).split_whitespace().all(|word| text.contains(word))
     }
 }
 #[derive(Clone, Serialize, Deserialize)]

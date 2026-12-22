@@ -223,6 +223,9 @@ fn document_boundaries() {
     let mut d = synthetic();
     assert!(!d.entries[0].matches("not a secret"));
     assert!(d.entries[0].matches("example.org"));
+    d.entries[0].name = "Café Zürich".into();
+    d.entries[0].account = "ben".into();
+    assert!(d.entries[0].matches("ben cafe") && !d.entries[0].matches("ben bar"));
     let saved = d.encode().unwrap();
     let snap = Snapshot::decode(Some(&saved)).unwrap();
     assert!(snap.require(None).is_err() && snap.require(snap.stamp).is_ok());
