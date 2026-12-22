@@ -109,8 +109,7 @@ passwords-code-seconds = { $seconds } s
 passwords-code-details = { $algorithm } · { $digits ->
         [one] { $digits } cifra
        *[other] { $digits } cifre
-    }
-    · { $period ->
+    } · { $period ->
         [one] { $period } secondo
        *[other] { $period } secondi
     }
@@ -152,8 +151,7 @@ passwords-review-import = Rivedi importazione
 passwords-import-summary = { $added ->
         [one] { $added } nuovo elemento
        *[other] { $added } nuovi elementi
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one] { $skipped } elemento ignorato
        *[other] { $skipped } elementi ignorati
     }
@@ -171,7 +169,14 @@ passwords-delete-file = Elimina il file
 passwords-deleting-file = Eliminazione del file…
 passwords-exported-deleted = Il file esportato è stato eliminato.
 passwords-exported-kept = Impossibile eliminare questo file. Eliminalo in File.
-passwords-add-to-login = Aggiungi a Login
+passwords-add-logins = { $count ->
+        [one] Aggiungi { $count } accesso
+       *[other] Aggiungi { $count } accessi
+    }
+passwords-add-items = { $count ->
+        [one] Aggiungi { $count } elemento
+       *[other] Aggiungi { $count } elementi
+    }
 passwords-import-logins = Importa accessi
 passwords-restore-backup = Ripristina un backup
 passwords-csv-exports = Funziona con le password esportate da Chrome e Firefox.

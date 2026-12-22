@@ -109,8 +109,7 @@ passwords-code-seconds = { $seconds } s
 passwords-code-details = { $algorithm } · { $digits ->
         [one] { $digits } cijfer
        *[other] { $digits } cijfers
-    }
-    · { $period ->
+    } · { $period ->
         [one] { $period } seconde
        *[other] { $period } seconden
     }
@@ -152,8 +151,7 @@ passwords-review-import = Import controleren
 passwords-import-summary = { $added ->
         [one] { $added } nieuw item
        *[other] { $added } nieuwe items
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one] { $skipped } item overgeslagen
        *[other] { $skipped } items overgeslagen
     }
@@ -171,7 +169,14 @@ passwords-delete-file = Bestand verwijderen
 passwords-deleting-file = Bestand verwijderen…
 passwords-exported-deleted = Het geëxporteerde bestand is verwijderd.
 passwords-exported-kept = Dit bestand kon niet worden verwijderd. Verwijder het in Bestanden.
-passwords-add-to-login = Toevoegen aan Login
+passwords-add-logins = { $count ->
+        [one] { $count } login toevoegen
+       *[other] { $count } logins toevoegen
+    }
+passwords-add-items = { $count ->
+        [one] { $count } item toevoegen
+       *[other] { $count } items toevoegen
+    }
 passwords-import-logins = Inlogs importeren
 passwords-restore-backup = Reservekopie herstellen
 passwords-csv-exports = Werkt met wachtwoordexports uit Chrome en Firefox.

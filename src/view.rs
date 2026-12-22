@@ -82,7 +82,7 @@ fn button<'a>(s: &'static str, id: &'static str, m: Msg, style: B) -> El<'a> {
         .size(BS::Xl)
         .into_element()
 }
-fn action<'a>(s: &'static str, id: &'static str, m: Msg) -> El<'a> {
+fn action<'a>(s: &str, id: &'static str, m: Msg) -> El<'a> {
     enz_button(i18n::tr(s), m)
         .kind(B::Accent)
         .id(Id::new(id))
@@ -925,9 +925,13 @@ fn import(a: &App) -> El<'_> {
             }
         }
         if !p.items.is_empty() {
-            c = c
-                .push(rows)
-                .push(action("Add to Login", "import", Msg::Import))
+            let add = if p.items.iter().all(|e| e.kind == Kind::Login) {
+                "passwords-add-logins"
+            } else {
+                "passwords-add-items"
+            };
+            let add = i18n::counted(add, p.items.len());
+            c = c.push(rows).push(action(&add, "import", Msg::Import))
         }
         return c
             .push(button("Cancel", "cancel", Msg::Back, B::Ghost))

@@ -5,6 +5,7 @@
 - The vault opens again after saving an item when GNOME Keyring stores it.
 - Passwords exported from Chrome and Firefox can be imported. Rows that can't be used are skipped and counted.
 - After an import, Passwords offers to delete the exported file.
+- The import button says how many logins it adds.
 
 ## 0.2.7 — 2026-12-22
 

@@ -110,8 +110,7 @@ passwords-code-seconds = { $seconds }s
 passwords-code-details = { $algorithm } · { $digits ->
         [one]{ $digits } 数字
        *[other]{ $digits } 数字
-    }
-    · { $period ->
+    } · { $period ->
         [one]{ $period } 第二
        *[other]{ $period } 秒
     }
@@ -153,8 +152,7 @@ passwords-review-import = 审核导入
 passwords-import-summary = { $added ->
         [one]{ $added } 新项目
        *[other]{ $added } 新项目
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one]{ $skipped } 跳过的项目
        *[other]{ $skipped } 跳过的项目
     }
@@ -172,7 +170,8 @@ passwords-delete-file = 删除文件
 passwords-deleting-file = 正在删除文件…
 passwords-exported-deleted = 导出的文件已删除。
 passwords-exported-kept = 无法删除此文件。请在“文件”中删除。
-passwords-add-to-login = 添加到登录
+passwords-add-logins = 添加 { $count } 个登录信息
+passwords-add-items = 添加 { $count } 个项目
 passwords-import-logins = 导入登录信息
 passwords-restore-backup = 恢复备份
 passwords-csv-exports = 支持从 Chrome 和 Firefox 导出的密码。

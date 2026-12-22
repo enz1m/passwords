@@ -107,11 +107,10 @@ passwords-verification-code = Kode verifikasi
 passwords-show-hide-code = Tampilkan atau sembunyikan kode
 passwords-copy-code = Salin kode
 passwords-code-seconds = { $seconds }s
-passwords-code-details = { $algorithm } ·{ $digits ->
+passwords-code-details = { $algorithm } · { $digits ->
         [one]{ $digits } angka
        *[other]{ $digits } angka
-    }
-    · { $period ->
+    } · { $period ->
         [one]{ $period } detik
        *[other]{ $period } detik
     }
@@ -153,8 +152,7 @@ passwords-review-import = Tinjau impor
 passwords-import-summary = { $added ->
         [one]{ $added } barang baru
        *[other]{ $added } barang baru
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one]{ $skipped } melewatkan item
        *[other]{ $skipped } melewatkan item
     }Hanya menambahkan item pribadi. Tidak ada catatan yang ada yang diganti.
@@ -171,7 +169,8 @@ passwords-delete-file = Hapus file
 passwords-deleting-file = Menghapus file…
 passwords-exported-deleted = File yang diekspor telah dihapus.
 passwords-exported-kept = File ini tidak dapat dihapus. Hapus di aplikasi File.
-passwords-add-to-login = Tambahkan ke Masuk
+passwords-add-logins = Tambahkan { $count } login
+passwords-add-items = Tambahkan { $count } item
 passwords-import-logins = Impor login
 passwords-restore-backup = Pulihkan cadangan
 passwords-csv-exports = Mendukung ekspor kata sandi dari Chrome dan Firefox.

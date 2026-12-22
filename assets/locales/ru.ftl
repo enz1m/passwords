@@ -107,11 +107,10 @@ passwords-verification-code = Проверочный код
 passwords-show-hide-code = Показать или скрыть код
 passwords-copy-code = Скопировать код
 passwords-code-seconds = { $seconds }s
-passwords-code-details = { $algorithm } ·{ $digits ->
+passwords-code-details = { $algorithm } · { $digits ->
         [one]{ $digits } цифра
        *[other]{ $digits } цифр
-    }
-    · { $period ->
+    } · { $period ->
         [one]{ $period } секунда
        *[other]{ $period } секунд
     }
@@ -153,8 +152,7 @@ passwords-review-import = Обзор импорта
 passwords-import-summary = { $added ->
         [one]{ $added } новый элемент
        *[other]{ $added } новых предметов
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one]{ $skipped } пропущенный элемент
        *[other]{ $skipped } пропущенные элементы
     }Добавляет только личные элементы. Никакая существующая запись не заменяется.
@@ -171,7 +169,18 @@ passwords-delete-file = Удалить файл
 passwords-deleting-file = Удаление файла…
 passwords-exported-deleted = Экспортированный файл удалён.
 passwords-exported-kept = Не удалось удалить этот файл. Удалите его в приложении «Файлы».
-passwords-add-to-login = Добавить в систему
+passwords-add-logins = { $count ->
+        [one] Добавить { $count } логин
+        [few] Добавить { $count } логина
+        [many] Добавить { $count } логинов
+       *[other] Добавить { $count } логина
+    }
+passwords-add-items = { $count ->
+        [one] Добавить { $count } элемент
+        [few] Добавить { $count } элемента
+        [many] Добавить { $count } элементов
+       *[other] Добавить { $count } элемента
+    }
 passwords-import-logins = Импортировать логины
 passwords-restore-backup = Восстановить резервную копию
 passwords-csv-exports = Подходят пароли, экспортированные из Chrome и Firefox.

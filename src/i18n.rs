@@ -212,7 +212,6 @@ pub(crate) fn tr(source: &str) -> String {
         "Confirm password" => "passwords-confirm-password",
         "Review backup" => "passwords-review-backup",
         "Review import" => "passwords-review-import",
-        "Add to Login" => "passwords-add-to-login",
         "Import logins" => "passwords-import-logins",
         "Restore a backup" => "passwords-restore-backup",
         "Works with password exports from Chrome and Firefox." => "passwords-csv-exports",

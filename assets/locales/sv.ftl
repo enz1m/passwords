@@ -145,8 +145,7 @@ passwords-review-import = Granska import
 passwords-import-summary = { $added ->
         [one] { $added } nytt objekt
        *[other] { $added } nya objekt
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one] { $skipped } objekt hoppades över
        *[other] { $skipped } objekt hoppades över
     }
@@ -164,7 +163,14 @@ passwords-delete-file = Ta bort filen
 passwords-deleting-file = Tar bort filen…
 passwords-exported-deleted = Den exporterade filen har tagits bort.
 passwords-exported-kept = Filen kunde inte tas bort. Ta bort den i Filer.
-passwords-add-to-login = Lägg till i Login
+passwords-add-logins = { $count ->
+        [one] Lägg till { $count } inloggning
+       *[other] Lägg till { $count } inloggningar
+    }
+passwords-add-items = { $count ->
+        [one] Lägg till { $count } objekt
+       *[other] Lägg till { $count } objekt
+    }
 passwords-import-logins = Importera inloggningar
 passwords-restore-backup = Återställ en säkerhetskopia
 passwords-csv-exports = Fungerar med lösenord exporterade från Chrome och Firefox.

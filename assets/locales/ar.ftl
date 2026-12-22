@@ -112,8 +112,7 @@ passwords-code-details = { $algorithm } · { $digits ->
         [few] { $digits } أرقام
         [many] { $digits } رقمًا
        *[other] { $digits } رقم
-    }
-    · { $period ->
+    } · { $period ->
         [one] { $period } ثانية
         [two] { $period } ثانيتان
         [few] { $period } ثوانٍ
@@ -166,8 +165,7 @@ passwords-import-summary = { $added ->
         [few] { $added } عناصر جديدة
         [many] { $added } عنصرًا جديدًا
        *[other] { $added } عنصر جديد
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [zero] لا عناصر متخطّاة
         [one] عنصر متخطًى واحد
         [two] عنصران متخطّيان
@@ -189,7 +187,22 @@ passwords-delete-file = حذف الملف
 passwords-deleting-file = جارٍ حذف الملف…
 passwords-exported-deleted = حُذف الملف المصدّر.
 passwords-exported-kept = تعذّر حذف هذا الملف. احذفه في تطبيق الملفات.
-passwords-add-to-login = الإضافة إلى Login
+passwords-add-logins = { $count ->
+        [zero] إضافة { $count } تسجيل دخول
+        [one] إضافة تسجيل دخول واحد
+        [two] إضافة تسجيلي دخول
+        [few] إضافة { $count } تسجيلات دخول
+        [many] إضافة { $count } تسجيل دخول
+       *[other] إضافة { $count } تسجيل دخول
+    }
+passwords-add-items = { $count ->
+        [zero] إضافة { $count } عنصر
+        [one] إضافة عنصر واحد
+        [two] إضافة عنصرين
+        [few] إضافة { $count } عناصر
+        [many] إضافة { $count } عنصرًا
+       *[other] إضافة { $count } عنصر
+    }
 passwords-import-logins = استيراد تسجيلات الدخول
 passwords-restore-backup = استعادة نسخة احتياطية
 passwords-csv-exports = يعمل مع كلمات المرور المصدّرة من Chrome وFirefox.

@@ -111,8 +111,7 @@ passwords-code-details = { $algorithm } · { $digits ->
         [few] { $digits } cyfry
         [many] { $digits } cyfr
        *[other] { $digits } cyfry
-    }
-    · { $period ->
+    } · { $period ->
         [one] { $period } sekunda
         [few] { $period } sekundy
         [many] { $period } sekund
@@ -160,8 +159,7 @@ passwords-import-summary = { $added ->
         [few] { $added } nowe elementy
         [many] { $added } nowych elementów
        *[other] { $added } nowego elementu
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one] { $skipped } pominięty element
         [few] { $skipped } pominięte elementy
         [many] { $skipped } pominiętych elementów
@@ -181,7 +179,18 @@ passwords-delete-file = Usuń plik
 passwords-deleting-file = Usuwanie pliku…
 passwords-exported-deleted = Wyeksportowany plik został usunięty.
 passwords-exported-kept = Nie udało się usunąć tego pliku. Usuń go w aplikacji Pliki.
-passwords-add-to-login = Dodaj do Login
+passwords-add-logins = { $count ->
+        [one] Dodaj { $count } login
+        [few] Dodaj { $count } loginy
+        [many] Dodaj { $count } loginów
+       *[other] Dodaj { $count } loginu
+    }
+passwords-add-items = { $count ->
+        [one] Dodaj { $count } element
+        [few] Dodaj { $count } elementy
+        [many] Dodaj { $count } elementów
+       *[other] Dodaj { $count } elementu
+    }
 passwords-import-logins = Importuj loginy
 passwords-restore-backup = Przywróć kopię zapasową
 passwords-csv-exports = Działa z hasłami wyeksportowanymi z Chrome i Firefox.

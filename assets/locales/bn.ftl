@@ -107,11 +107,10 @@ passwords-verification-code = যাচাইকরণ কোড
 passwords-show-hide-code = কোড দেখান বা লুকান
 passwords-copy-code = কোড কপি করুন
 passwords-code-seconds = { $seconds }s
-passwords-code-details = { $algorithm } ·{ $digits ->
+passwords-code-details = { $algorithm } · { $digits ->
         [one]{ $digits } সংখ্যা
        *[other]{ $digits } সংখ্যা
-    }
-    · { $period ->
+    } · { $period ->
         [one]{ $period } সেকেন্ড
        *[other]{ $period } সেকেন্ড
     }
@@ -153,8 +152,7 @@ passwords-review-import = আমদানি পর্যালোচনা ক�
 passwords-import-summary = { $added ->
         [one]{ $added } নতুন আইটেম
        *[other]{ $added } নতুন আইটেম
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one]{ $skipped } এড়িয়ে যাওয়া আইটেম
        *[other]{ $skipped } এড়িয়ে যাওয়া আইটেম
     }শুধুমাত্র ব্যক্তিগত আইটেম যোগ করে। কোন বিদ্যমান রেকর্ড প্রতিস্থাপন করা হয়.
@@ -171,7 +169,8 @@ passwords-delete-file = ফাইল মুছুন
 passwords-deleting-file = ফাইল মোছা হচ্ছে…
 passwords-exported-deleted = রপ্তানি করা ফাইলটি মোছা হয়েছে।
 passwords-exported-kept = এই ফাইলটি মোছা যায়নি। ফাইল অ্যাপে এটি মুছুন।
-passwords-add-to-login = লগইন এ যোগ করুন
+passwords-add-logins = { $count }টি লগইন যোগ করুন
+passwords-add-items = { $count }টি আইটেম যোগ করুন
 passwords-import-logins = লগইন আমদানি করুন
 passwords-restore-backup = একটি ব্যাকআপ পুনরুদ্ধার করুন
 passwords-csv-exports = Chrome ও Firefox থেকে রপ্তানি করা পাসওয়ার্ডের সঙ্গে কাজ করে।

@@ -107,11 +107,10 @@ passwords-verification-code = 検証コード
 passwords-show-hide-code = コードを表示または非表示にする
 passwords-copy-code = コードをコピーする
 passwords-code-seconds = { $seconds }s
-passwords-code-details = { $algorithm } ·{ $digits ->
+passwords-code-details = { $algorithm } · { $digits ->
         [one]{ $digits } 桁
        *[other]{ $digits } 桁
-    }
-    · { $period ->
+    } · { $period ->
         [one]{ $period } 秒
        *[other]{ $period } 秒
     }
@@ -153,11 +152,11 @@ passwords-review-import = インポートのレビュー
 passwords-import-summary = { $added ->
         [one]{ $added } 新しいアイテム
        *[other]{ $added } 新しいアイテム
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one]{ $skipped } アイテムがスキップされました
        *[other]{ $skipped } アイテムがスキップされました
-    }プライベートアイテムのみを追加します。既存のレコードは置き換えられません。
+    }
+    プライベートアイテムのみを追加します。既存のレコードは置き換えられません。
 passwords-left-saved = 保存済み：{ $count }
 passwords-left-differs = 別のパスワードで保存済み：{ $count }
 passwords-left-address = 安全なアドレス（https）なし：{ $count }
@@ -171,7 +170,8 @@ passwords-delete-file = ファイルを削除
 passwords-deleting-file = ファイルを削除しています…
 passwords-exported-deleted = エクスポートしたファイルを削除しました。
 passwords-exported-kept = このファイルを削除できませんでした。「ファイル」で削除してください。
-passwords-add-to-login = ログインに追加
+passwords-add-logins = { $count } 件のログインを追加
+passwords-add-items = { $count } 件のアイテムを追加
 passwords-import-logins = ログインのインポート
 passwords-restore-backup = バックアップを復元する
 passwords-csv-exports = Chrome と Firefox からエクスポートしたパスワードに対応しています。

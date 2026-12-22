@@ -107,11 +107,10 @@ passwords-verification-code = सत्यापन कोड
 passwords-show-hide-code = कोड दिखाएँ या छुपाएँ
 passwords-copy-code = कोड कॉपी करें
 passwords-code-seconds = { $seconds }s
-passwords-code-details = { $algorithm } ·{ $digits ->
+passwords-code-details = { $algorithm } · { $digits ->
         [one]{ $digits } अंक
        *[other]{ $digits } अंक
-    }
-    · { $period ->
+    } · { $period ->
         [one]{ $period } सेकंड
        *[other]{ $period } सेकंड
     }
@@ -153,8 +152,7 @@ passwords-review-import = आयात की समीक्षा करें
 passwords-import-summary = { $added ->
         [one]{ $added } नया आइटम
        *[other]{ $added } नये आइटम
-    }
-    · { $skipped ->
+    } · { $skipped ->
         [one]{ $skipped } छोड़ा गया आइटम
        *[other]{ $skipped } छोड़े गए आइटम
     }केवल निजी आइटम जोड़ता है. कोई भी मौजूदा रिकॉर्ड बदला नहीं गया है.
@@ -171,7 +169,8 @@ passwords-delete-file = फ़ाइल हटाएँ
 passwords-deleting-file = फ़ाइल हटाई जा रही है…
 passwords-exported-deleted = निर्यात की गई फ़ाइल हटा दी गई।
 passwords-exported-kept = यह फ़ाइल हटाई नहीं जा सकी। इसे फ़ाइलें ऐप में हटाएँ।
-passwords-add-to-login = लॉगिन में जोड़ें
+passwords-add-logins = { $count } लॉगिन जोड़ें
+passwords-add-items = { $count } आइटम जोड़ें
 passwords-import-logins = लॉगिन आयात करें
 passwords-restore-backup = बैकअप पुनर्स्थापित करें
 passwords-csv-exports = Chrome और Firefox से निर्यात किए गए पासवर्ड के साथ काम करता है।
