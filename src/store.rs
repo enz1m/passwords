@@ -138,10 +138,10 @@ async fn login(prompt: bool) -> R<Collection> {
     Ok(c)
 }
 pub fn owned(label: &str, attrs: &std::collections::HashMap<String, String>) -> bool {
-    // oo7 0.7.3 adds xdg:content-type on CreateItem and SetSecret.
+    // Secret services add attributes of their own, such as xdg:schema.
+    // Only the label and our attributes say whose item this is.
     let mime = attrs.get(oo7::CONTENT_TYPE_ATTRIBUTE);
     label == LABEL
-        && attrs.len() == ATTRS.len() + usize::from(mime.is_some())
         && mime.is_none_or(|s| s == "application/octet-stream")
         && ATTRS
             .iter()

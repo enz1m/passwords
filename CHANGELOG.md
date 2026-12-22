@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The vault opens again after saving an item when GNOME Keyring stores it.
+
 ## 0.2.7 — 2026-12-22
 
 - Headings in the title bar stay readable.

@@ -345,7 +345,9 @@ fn exact_owner_attributes_and_error_mapping() {
         "application/octet-stream".into(),
     );
     assert!(store::owned(store::LABEL, &attrs));
-    attrs.insert("extra".into(), "test".into());
+    attrs.insert("xdg:schema".into(), "org.freedesktop.Secret.Generic".into());
+    assert!(store::owned(store::LABEL, &attrs));
+    attrs.insert("application".into(), "org.example.Other".into());
     assert!(!store::owned(store::LABEL, &attrs));
     assert_eq!(store::issue(E::Dismissed), Issue::Denied);
     assert_eq!(
