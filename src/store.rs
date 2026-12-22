@@ -37,15 +37,13 @@ impl Issue {
     pub fn advice(self) -> &'static str {
         match self {
             Self::Missing => {
-                "Sign in to an enzimOS session with oo7, then try again. No local copy was opened."
+                "Your keyring can't be reached. Sign out and in again, then try again. Nothing was changed."
             }
             Self::Locked => {
                 "Use the desktop prompt to unlock Login. Passwords never asks for your system password."
             }
             Self::Denied => "The request was cancelled or denied. No alternative storage is used.",
-            Self::Unsupported => {
-                "An existing Login collection and an encrypted Secret Service session are required."
-            }
+            Self::Unsupported => "An existing encrypted Login keyring is required.",
             Self::Conflict => {
                 "Reload to check the latest saved version. Conflicting records are never merged silently."
             }

@@ -291,7 +291,7 @@ pub(crate) fn tr(source: &str) -> String {
         "Vault changed" => "passwords-vault-changed",
         "Can't open this vault" => "passwords-vault-open-failed",
         "The keyring didn't reply" => "passwords-keyring-no-reply",
-        "Sign in to an enzimOS session with oo7, then try again. No local copy was opened." => {
+        "Your keyring can't be reached. Sign out and in again, then try again. Nothing was changed." => {
             "passwords-keyring-missing-advice"
         }
         "Use the desktop prompt to unlock Login. Passwords never asks for your system password." => {
@@ -300,7 +300,7 @@ pub(crate) fn tr(source: &str) -> String {
         "The request was cancelled or denied. No alternative storage is used." => {
             "passwords-keyring-denied-advice"
         }
-        "An existing Login collection and an encrypted Secret Service session are required." => {
+        "An existing encrypted Login keyring is required." => {
             "passwords-keyring-unsupported-advice"
         }
         "Reload to check the latest saved version. Conflicting records are never merged silently." => {
@@ -324,9 +324,7 @@ pub(crate) fn tr(source: &str) -> String {
         "The file was written, but a disk flush couldn't be confirmed." => {
             "passwords-flush-unconfirmed"
         }
-        "File chooser unavailable. Check your desktop portal." => {
-            "passwords-file-chooser-unavailable"
-        }
+        "File chooser unavailable." => "passwords-file-chooser-unavailable",
         "Passwords backup" => "passwords-backup-filter",
         "Save encrypted backup" => "passwords-save-encrypted-backup",
         "Review a backup or login CSV" => "passwords-review-backup-csv",
@@ -345,9 +343,7 @@ pub(crate) fn tr(source: &str) -> String {
         "Couldn't derive a safe key." => "passwords-key-derivation-failed",
         "Too many attempts. Wait a minute and try again." => "passwords-too-many-attempts",
         "Use 6 to 12 digits." => "passwords-use-digits",
-        "Shared logins need an unlocked oo7 Login collection and encrypted access. No fallback was used." => {
-            "passwords-web-unavailable"
-        }
+        "Shared logins need your keyring to be unlocked." => "passwords-web-unavailable",
         "Unexpected website-login document. No automatic repair was attempted." => {
             "passwords-web-invalid"
         }

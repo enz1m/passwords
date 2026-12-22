@@ -110,7 +110,7 @@ pub fn route(uri: &str) -> Result<PathBuf> {
 }
 pub async fn choose(export: bool) -> Result<PathBuf> {
     use ashpd::desktop::file_chooser::{FileFilter, SelectedFiles};
-    const FAIL: &str = "File chooser unavailable. Check your desktop portal.";
+    const FAIL: &str = "File chooser unavailable.";
     let backup_label = i18n::tr("Passwords backup");
     let csv_label = i18n::tr("Login CSV");
     let title = i18n::tr(if export {

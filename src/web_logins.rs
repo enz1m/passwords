@@ -14,7 +14,7 @@ use std::{
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 const LABEL: &str = "enzim · shared website logins";
 const LIMIT: usize = 512 * 1024;
-const UNAVAILABLE: &str = "Shared logins need an unlocked oo7 Login collection and encrypted access. No fallback was used.";
+const UNAVAILABLE: &str = "Shared logins need your keyring to be unlocked.";
 const INVALID: &str = "Unexpected website-login document. No automatic repair was attempted.";
 pub(crate) const STALE: &str = "Shared logins changed. Reopen Passwords before continuing.";
 const BUSY: &str = "Shared logins are busy or unavailable. Reopen to verify the saved version.";
