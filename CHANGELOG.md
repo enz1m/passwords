@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.7 — 2026-12-22
+
+- Headings in the title bar stay readable.
+- An unsaved item is kept while Passwords is locked and comes back when you unlock it.
+- Closing the window with an unsaved item asks whether to save it.
+- Long titles show in full.
+
 ## 0.2.6
 
 - Choose About Passwords from the menu to see the app version, licence, website and source code.
