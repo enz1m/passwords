@@ -81,6 +81,7 @@ fn main() -> iced::Result {
     let window = identity.apply_to_window_settings(iced::window::Settings {
         size: app::SIZE,
         min_size: Some(app::MIN),
+        exit_on_close_request: false,
         ..identity.window_settings(ShellLayout::TitlebarContent)
     });
     enzui_widgets::app_setup::run_with_services(

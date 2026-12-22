@@ -1,5 +1,5 @@
 use crate::{
-    app::{App, Field, Msg, Page, input},
+    app::{App, DRAFT_DIALOG, Field, Msg, Page, input},
     i18n,
     model::{Entry, Kind},
     store::Issue,
@@ -9,6 +9,8 @@ use enzui_widgets::{
     button::{ButtonKind as B, ButtonSize as BS, enz_button},
     icon::enz_icon,
     list_row_surface::enz_list_row_surface,
+    modal_host::host_when_shown,
+    save_changes_dialog::{EnzSaveChangesDialog, SaveChangesEvent, enz_save_changes_dialog},
     scroll_view::enz_scroll_view,
     search_field::enz_search_field,
     secure_field::enz_secure_field,
@@ -194,7 +196,32 @@ fn emblem<'a>() -> El<'a> {
     .into()
 }
 pub fn root(a: &App) -> El<'_> {
-    crate::about::INFO.host(a.about_open, main_view(a), Msg::AppAbout)
+    let page = host_when_shown(
+        main_view(a),
+        a.asking.as_ref().map(|(_, focus)| (unsaved(a), focus)),
+        |(dialog, focus), page| dialog.into_modal_host(page).scoped_to(focus).into_element(),
+        |event| Msg::Ask(SaveChangesEvent::from_host(event)),
+    );
+    crate::about::INFO.host(a.about_open, page, Msg::AppAbout)
+}
+fn unsaved(a: &App) -> EnzSaveChangesDialog<'_, Msg> {
+    let editing = a.page == Page::Editor;
+    let dialog = enz_save_changes_dialog(
+        i18n::tr("Save this item?"),
+        i18n::tr(if editing {
+            "If you don’t save it, what you typed is lost."
+        } else {
+            "Unlock Passwords to save this item. If you close it now, what you typed is lost."
+        }),
+        Msg::Ask,
+    )
+    .id_prefix(DRAFT_DIALOG)
+    .width((a.size.width - 32.).min(400.));
+    if editing {
+        dialog
+    } else {
+        dialog.save_label(i18n::tr("Open"))
+    }
 }
 fn main_view(a: &App) -> El<'_> {
     let shell = enz_app_shell(move || body(a))
@@ -222,7 +249,10 @@ fn main_view(a: &App) -> El<'_> {
                 Page::Delete => "Delete item",
                 _ => "Passwords",
             };
-            let mut bar = enz_title_bar().title(i18n::tr(name)).id("passwords-title");
+            let mut bar = enz_title_bar()
+                .title(i18n::tr(name))
+                .fluid_content(0.)
+                .id("passwords-title");
             if a.data.is_some() {
                 if a.page != Page::Home && a.busy.is_none() {
                     bar = bar.leading(icon("arrow-left", "back", "Back", Msg::Back))

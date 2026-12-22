@@ -13,7 +13,12 @@ use enzui_core::{
     portal::session_monitor,
     theme_file::integration::{ThemeEvent, ThemeIntegration},
 };
-use enzui_widgets::{single_instance::SingleInstance, title_bar_gesture::WindowCommand};
+use enzui_widgets::{
+    modal_host::{ModalFocusLifecycle, ModalHostEvent},
+    save_changes_dialog::{SaveChangesAction, SaveChangesEvent, save_changes_action_id},
+    single_instance::SingleInstance,
+    title_bar_gesture::WindowCommand,
+};
 use iced::{
     Size, Subscription, Task,
     keyboard::{Key, key::Named},
@@ -30,8 +35,8 @@ use zeroize::Zeroize;
 pub const SIZE: Size = Size::new(384., 556.);
 pub const MIN: Size = Size::new(320., 408.);
 pub const IDLE: i64 = 120;
-pub const IDLE_DRAFT_WARNING: &str =
-    "Unsaved changes will be lost when Passwords locks in 1 minute. Save your item to keep it.";
+pub const DRAFT_KEPT: &str = "Your unsaved item is kept and returns when you unlock.";
+pub const DRAFT_DIALOG: &str = "passwords-unsaved";
 pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -102,8 +107,19 @@ pub enum Field {
     Confirm,
     Code,
 }
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Leave {
+    Back,
+    Close,
+}
+/// An unsaved item held out of sight while the app is locked.
+struct Draft {
+    edit: Entry,
+    web: bool,
+}
 #[derive(Clone)]
 pub enum Msg {
+    Ask(SaveChangesEvent),
     AboutMenu(bool),
     AppAbout(enzui_widgets::about_dialog::AboutAction),
     NewPrivate,
@@ -183,7 +199,9 @@ pub struct App {
     pub message: Option<&'static str>,
     pub busy: Option<&'static str>,
     pub last: i64,
-    pub lock_warned: bool,
+    pub asking: Option<(Leave, ModalFocusLifecycle)>,
+    held: Option<Draft>,
+    closing: bool,
     pub generation: u64,
     cancel: Option<iced::task::Handle>,
     desktop: SingleInstance,
@@ -272,7 +290,9 @@ impl App {
             message: None,
             busy: None,
             last: boot(),
-            lock_warned: false,
+            asking: None,
+            held: None,
+            closing: false,
             generation: 0,
             cancel: None,
             desktop,
@@ -376,17 +396,34 @@ impl App {
     pub fn sensitive(&self) -> bool {
         self.data.is_some() || self.busy.is_some() || !self.old.is_empty()
     }
+    /// The form's contents, including a note that is still in its editor.
+    fn typed(&self) -> Entry {
+        let mut e = self.edit.clone();
+        if let Some(buf) = &self.note {
+            e.value.zeroize();
+            e.value = buf.text();
+        }
+        e
+    }
     pub fn has_unsaved_editor_draft(&self) -> bool {
+        let e = self.typed();
+        let blank = Entry::default();
+        let saved = self.item().unwrap_or(&blank);
         self.page == Page::Editor
-            && (!self.edit.name.trim().is_empty()
-                || !self.edit.site.trim().is_empty()
-                || !self.edit.account.trim().is_empty()
-                || !self.edit.value.trim().is_empty()
-                || !self.edit.otp.trim().is_empty()
-                || self
-                    .note
-                    .as_ref()
-                    .is_some_and(|buf| !buf.text().trim().is_empty()))
+            && (e.name != saved.name
+                || e.site != saved.site
+                || e.account != saved.account
+                || e.value.trim_end_matches('\n') != saved.value.trim_end_matches('\n')
+                || e.otp != saved.otp)
+    }
+    fn can_save(&self) -> bool {
+        let mut e = self.typed();
+        self.page == Page::Editor
+            && if self.writing_web {
+                web_ui::to_row(&e, self.selected.is_some()).is_ok()
+            } else {
+                e.fresh().is_ok()
+            }
     }
     pub fn subscriptions(&self) -> Subscription<Msg> {
         let mut s = vec![
@@ -418,7 +455,7 @@ impl App {
     fn change(&mut self, p: Page) {
         self.mask();
         self.message = None;
-        self.lock_warned = false;
+        self.asking = None;
         if p != Page::Editor {
             self.edit = Entry::default();
             self.writing_web = false
@@ -461,11 +498,92 @@ impl App {
             self.generation = self.generation.wrapping_add(1);
             self.busy = None;
         }
+        self.closing = false;
+        if self.has_unsaved_editor_draft() {
+            self.mask();
+            self.held = Some(Draft {
+                edit: std::mem::take(&mut self.edit),
+                web: self.writing_web,
+            });
+        }
         self.change(Page::Locked);
         self.query.zeroize();
         self.data = None;
         self.web = None;
-        self.refresh_gate()
+        self.refresh_gate();
+        self.note_draft()
+    }
+    fn note_draft(&mut self) {
+        if self.held.is_some() {
+            self.message = Some(DRAFT_KEPT)
+        }
+    }
+    fn resume(&mut self) -> Task<Msg> {
+        let Some(draft) = self.held.take() else {
+            return Task::none();
+        };
+        let message = self.message;
+        self.selected = self
+            .entries()
+            .iter()
+            .position(|e| e.id == draft.edit.id)
+            .filter(|&i| self.public_index(i) == draft.web);
+        self.change(Page::Editor);
+        self.edit = draft.edit;
+        self.writing_web = draft.web;
+        self.message = message;
+        focus("name")
+    }
+    fn leave(&mut self, to: Leave) -> Task<Msg> {
+        if self.held.is_some() || self.has_unsaved_editor_draft() {
+            let action = if self.can_save() {
+                SaveChangesAction::SaveAll
+            } else {
+                SaveChangesAction::Cancel
+            };
+            let (lifecycle, operation) = ModalFocusLifecycle::open_at(
+                DRAFT_DIALOG,
+                None,
+                save_changes_action_id(DRAFT_DIALOG, action),
+            );
+            self.asking = Some((to, lifecycle));
+            return iced::advanced::widget::operate(operation);
+        }
+        self.finish(to)
+    }
+    fn finish(&mut self, to: Leave) -> Task<Msg> {
+        match to {
+            Leave::Back => self.back(),
+            Leave::Close => {
+                self.lock();
+                iced::exit()
+            }
+        }
+    }
+    fn answer(&mut self, event: SaveChangesEvent) -> Task<Msg> {
+        let Some((to, lifecycle)) = self.asking.take() else {
+            return Task::none();
+        };
+        let step = match event {
+            SaveChangesEvent::Action(SaveChangesAction::Cancel) => return Task::none(),
+            SaveChangesEvent::Action(SaveChangesAction::Discard) => return self.finish(to),
+            SaveChangesEvent::Action(SaveChangesAction::SaveAll) => {
+                if self.page == Page::Locked && self.has_pin {
+                    return focus("pin-old");
+                }
+                if self.page != Page::Editor {
+                    return self.update(Msg::Open);
+                }
+                let task = self.update(Msg::Save);
+                self.closing = to == Leave::Close && self.busy.is_some();
+                return task;
+            }
+            SaveChangesEvent::FocusNext => ModalHostEvent::FocusNext,
+            SaveChangesEvent::FocusPrevious => ModalHostEvent::FocusPrevious,
+        };
+        let task = lifecycle.reduce(step).into_task();
+        self.asking = Some((to, lifecycle));
+        task
     }
     fn run(
         &mut self,
@@ -513,6 +631,12 @@ impl App {
     fn done(&mut self, value: Outcome) -> Task<Msg> {
         self.cancel = None;
         self.busy = None;
+        let closing = std::mem::take(&mut self.closing);
+        if closing && matches!(value, Outcome::Vault(Ok(_)) | Outcome::Web(Ok(_), _)) {
+            self.edit = Entry::default();
+            self.change(Page::Home);
+            return self.finish(Leave::Close);
+        }
         match value {
             Outcome::Opened(local, result) => {
                 self.system_prompt = false;
@@ -525,7 +649,9 @@ impl App {
                         self.message = Some(err)
                     }
                 }
+                return self.resume();
             }
+            Outcome::Web(Err(e), true) if self.page == Page::Editor => self.message = Some(e),
             Outcome::Web(result, write) => {
                 self.change(Page::Home);
                 self.query.zeroize();
@@ -545,7 +671,8 @@ impl App {
             Outcome::Vault(Err(e)) => {
                 self.lock();
                 if self.page != Page::Fatal {
-                    self.change(Page::Problem(e))
+                    self.change(Page::Problem(e));
+                    self.note_draft()
                 }
                 self.system_prompt = e == Issue::Locked
             }
@@ -558,6 +685,7 @@ impl App {
                 if changed {
                     self.message = Some("Saved to Login.")
                 }
+                return self.resume();
             }
             Outcome::PinAccepted => return self.connect(),
             Outcome::PinChanged(enabled) => {
@@ -679,6 +807,8 @@ impl App {
             if let Err(err) = e.fresh() {
                 return self.say(err);
             }
+            // A save interrupted by a lock is found again by this id.
+            self.edit.id.clone_from(&e.id);
             match self.selected {
                 Some(i) if i < d.entries.len() => {
                     if e.id != d.entries[i].id {
@@ -879,13 +1009,7 @@ impl App {
             Msg::Close | Msg::Win(WindowCommand::Close) | Msg::Session(_) | Msg::Lock
         );
         if self.sensitive() && t - self.last >= IDLE {
-            if !explicit_or_session && self.has_unsaved_editor_draft() && !self.lock_warned {
-                self.lock_warned = true;
-                self.last = t - IDLE + 60;
-                let _ = self.say(IDLE_DRAFT_WARNING);
-            } else {
-                self.lock();
-            }
+            self.lock();
             if !explicit_or_session && !matches!(&m, Msg::Theme(_) | Msg::Done(..)) {
                 return Task::none();
             }
@@ -900,8 +1024,15 @@ impl App {
                 return event.update(&mut self.about_open);
             }
             Msg::Win(WindowCommand::Close) | Msg::Close => {
-                self.lock();
-                return iced::exit();
+                if self.busy.is_some() && self.page == Editor {
+                    self.closing = true;
+                    return Task::none();
+                }
+                return self.leave(Leave::Close);
+            }
+            Msg::Ask(event) => {
+                self.last = t;
+                return self.answer(event);
             }
             Msg::Win(c) => {
                 return window::latest()
@@ -974,9 +1105,9 @@ impl App {
             return Task::none();
         }
         self.last = t;
-        self.lock_warned = false;
         match m {
             Msg::Activity => Task::none(),
+            Msg::Back if self.page == Editor => self.leave(Leave::Back),
             Msg::Back => self.back(),
 
             Msg::Open if matches!(self.page, Problem(_) | Locked) => {
@@ -1083,76 +1214,41 @@ impl App {
 const PIN_WORK: &str = "Updating PIN…";
 
 #[cfg(test)]
-mod idle_draft_tests {
+mod draft_tests {
     use super::*;
 
     #[test]
-    fn idle_auto_lock_warns_before_discarding_unsaved_editor_draft() {
+    fn a_typed_item_survives_back_close_and_lock() {
         let dir = tempfile::tempdir().unwrap();
         let guard = Guard::at(dir.path().join("pin"));
         let (mut app, _) = App::base(SingleInstance::standalone(), Some(true), guard);
-        app.data = Some(store::Snapshot::decode(None).unwrap());
-        app.change(Page::Editor);
-        app.edit.name = "Work email".into();
-        assert!(app.has_unsaved_editor_draft());
+        let vault = || store::Snapshot::decode(None).unwrap();
+        app.data = Some(vault());
+        app.change(Page::Add);
 
-        // First idle expiry warns and preserves the draft for 1 more minute.
-        app.last = boot() - IDLE;
-        let _ = app.update(Msg::Refresh);
-        assert_eq!(app.page, Page::Editor);
-        assert_eq!(app.edit.name, "Work email");
-        assert_eq!(app.message, Some(IDLE_DRAFT_WARNING));
-        assert!(app.lock_warned);
+        let _ = app.update(Msg::NewPrivate);
+        let _ = app.update(Msg::Back);
+        assert_eq!((app.page, app.asking.is_none()), (Page::Home, true));
 
-        // Second idle expiry after the grace period locks normally.
-        app.last = boot() - IDLE;
-        let _ = app.update(Msg::Refresh);
-        assert_eq!(app.page, Page::Locked);
-        assert!(app.data.is_none());
-    }
-
-    #[test]
-    fn explicit_lock_close_and_session_events_bypass_draft_warning() {
-        for msg in [
-            Msg::Lock,
-            Msg::Close,
-            Msg::Win(WindowCommand::Close),
-            Msg::Session(session_monitor::SessionEvent {
-                state: session_monitor::SessionState::Running,
-                screensaver_active: true,
-                ack: None,
-            }),
-        ] {
-            let dir = tempfile::tempdir().unwrap();
-            let guard = Guard::at(dir.path().join("pin"));
-            let (mut app, _) = App::base(SingleInstance::standalone(), Some(true), guard);
-            app.data = Some(store::Snapshot::decode(None).unwrap());
-            app.change(Page::Editor);
-            app.edit.name = "Work email".into();
-            app.last = boot() - IDLE;
-
+        app.change(Page::Add);
+        let _ = app.update(Msg::NewPrivate);
+        let _ = app.update(input(Field::Name, "Work email".into()));
+        for (msg, to) in [(Msg::Back, Leave::Back), (Msg::Close, Leave::Close)] {
             let _ = app.update(msg);
-            assert_eq!(app.page, Page::Locked);
-            assert!(app.data.is_none());
+            assert_eq!(app.asking.as_ref().map(|(to, _)| *to), Some(to));
+            let cancel = SaveChangesEvent::Action(SaveChangesAction::Cancel);
+            let _ = app.update(Msg::Ask(cancel));
+            assert_eq!((app.page, &*app.edit.name), (Page::Editor, "Work email"));
         }
-    }
 
-    #[test]
-    fn a_session_event_after_idle_still_locks() {
-        let dir = tempfile::tempdir().unwrap();
-        let guard = Guard::at(dir.path().join("pin"));
-        let (mut app, _) = App::base(SingleInstance::standalone(), Some(true), guard);
-        app.data = Some(store::Snapshot::decode(None).unwrap());
-        app.change(Page::Editor);
-        app.edit.name = "Work email".into();
         app.last = boot() - IDLE;
-
-        let _ = app.update(Msg::Session(session_monitor::SessionEvent {
-            state: session_monitor::SessionState::Running,
-            screensaver_active: false,
-            ack: None,
-        }));
+        let _ = app.update(Msg::Refresh);
         assert_eq!(app.page, Page::Locked);
-        assert!(app.data.is_none());
+        assert!(app.data.is_none() && app.edit.name.is_empty());
+        let _ = app.update(Msg::Close);
+        assert!(app.asking.is_some());
+
+        let _ = app.done(Outcome::Vault(Ok(vault())));
+        assert_eq!((app.page, &*app.edit.name), (Page::Editor, "Work email"));
     }
 }

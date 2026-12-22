@@ -59,7 +59,9 @@ the verifier can defeat it. Never reuse the desktop or backup password.
 A damaged verifier blocks opening; there is no built-in reset or recovery key.
 
 Explicit lock, two minutes of inactivity, and portal screensaver/session-end
-notifications when available clear app state. Linux CLOCK_BOOTTIME includes time
+notifications when available clear app state. An unsaved item is the exception:
+it stays in process memory, hidden behind the lock screen, and returns after
+unlocking. It is never written to disk. Linux CLOCK_BOOTTIME includes time
 asleep. There is no guarantee of a signal before every short suspend. Focus loss
 masks a reveal; it does not lock the entire UI. The app does not continuously
 monitor the underlying collection; a separately issued keyring lock may leave
