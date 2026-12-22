@@ -24,7 +24,7 @@ use iced::{
     Alignment as Align, Color, Element, Fill, Font, Length, Padding,
     advanced::widget::Id,
     font,
-    widget::{Column, Space, column, container, row, svg, text},
+    widget::{Column, Space, column, container, row, scrollable::AbsoluteOffset, svg, text},
 };
 type El<'a> = Element<'a, Msg>;
 /// A text size of this app at the desktop text size.
@@ -57,13 +57,35 @@ fn detail<'a>(s: impl Into<String>) -> El<'a> {
         .into()
 }
 fn line<'a>(s: impl Into<String>) -> El<'a> {
+    cut(s, 12.)
+}
+fn cut<'a>(s: impl Into<String>, size: f32) -> El<'a> {
     text(i18n::tr(&s.into()))
-        .size(px(12.))
+        .size(px(size))
         .style(|t| text::Style {
             color: Some(palette(t).text_muted),
         })
         .wrapping(text::Wrapping::None)
         .ellipsis(text::Ellipsis::End)
+        .into()
+}
+/// Lists longer than this build only the rows near the view.
+const LONG: usize = 100;
+/// Rows of one height, spacing included, starting less than `ABOVE` below the
+/// top of the page.
+fn long_list<'a>(a: &App, height: f32, count: usize, row: impl Fn(usize) -> El<'a>) -> El<'a> {
+    const ABOVE: f32 = 400.;
+    let first = ((a.scroll - ABOVE).max(0.) / height) as usize;
+    let shown = ((a.size.height + 2. * ABOVE) / height) as usize + 1;
+    // Moving in steps keeps the rows in place while scrolling.
+    let first = (first / 10 * 10).min(count);
+    let end = (first + shown + 10).min(count);
+    let gap = |rows: usize| Space::new().height(rows as f32 * height).into();
+    let mut rows = vec![("top".to_owned(), gap(first))];
+    rows.extend((first..end).map(|i| (i.to_string(), row(i))));
+    rows.push(("bottom".to_owned(), gap(count - end)));
+    enzui_widgets::keyed_column::keyed_column(rows)
+        .width(Fill)
         .into()
 }
 fn icon<'a>(name: &'static str, id: &'static str, tip: &'static str, m: Msg) -> El<'a> {
@@ -335,6 +357,8 @@ fn body(a: &App) -> El<'_> {
     let id = Id::from(format!("sheet-{:?}", a.page));
     enz_scroll_view(body)
         .id(id)
+        .initial_offset(AbsoluteOffset { x: 0., y: a.scroll })
+        .on_vertical_scroll(|v| Msg::Scrolled(v.absolute_offset().y))
         .width(Fill)
         .height(Fill)
         .insets(0., 4., 0., 0.)
@@ -453,8 +477,7 @@ fn home(a: &App) -> El<'_> {
             ))
             .into();
     }
-    let mut rows = Column::new().spacing(2);
-    for (i, e) in matches {
+    let row = |(i, e): (usize, &Entry)| {
         let shared = a.public_index(i);
         let subtitle = if shared {
             i18n::format("passwords-shared-site", &[("site", e.site.as_str().into())])
@@ -466,15 +489,26 @@ fn home(a: &App) -> El<'_> {
         } else {
             i18n::tr(e.subtitle())
         };
-        rows = rows.push(choice(
+        choice(
             if shared { "globe" } else { e.kind.glyph() },
             &e.name,
             &subtitle,
             format!("item-{i}"),
             Msg::Select(i),
-        ))
-    }
-    c.push(rows).into()
+        )
+    };
+    c.push(if total > LONG {
+        long_list(a, two_lines(57.) + 2., total, |i| {
+            container(row(matches[i]))
+                .height(two_lines(57.) + 2.)
+                .into()
+        })
+    } else {
+        Column::with_children(matches.into_iter().map(row))
+            .spacing(2)
+            .into()
+    })
+    .into()
 }
 fn add(a: &App) -> El<'static> {
     let mut c = column![title("What are you saving?", 20.)].spacing(8);
@@ -891,18 +925,16 @@ fn export(a: &App) -> El<'_> {
 }
 fn import(a: &App) -> El<'_> {
     if let Some(p) = &a.proposal {
-        let mut rows = Column::new().spacing(4);
-        for e in &p.items {
-            let mut summary = column![title(&e.name, 15.), detail(e.subtitle())].width(Fill);
+        let row = |e: &Entry| -> El<'_> {
+            let mut summary = column![title(&e.name, 15.), cut(e.subtitle(), 13.)].width(Fill);
             if e.kind == Kind::Login && !e.account.is_empty() {
-                summary = summary.push(detail(&e.account))
+                summary = summary.push(cut(&e.account, 13.))
             }
-            rows = rows.push(
-                row![mark(e.kind.glyph()), summary]
-                    .align_y(CENTER)
-                    .spacing(10),
-            )
-        }
+            row![mark(e.kind.glyph()), summary]
+                .align_y(CENTER)
+                .spacing(10)
+                .into()
+        };
         let mut c = column![
             title("Review import", 21.),
             detail(i18n::import_summary(p.items.len(), p.left.rows())),
@@ -931,10 +963,20 @@ fn import(a: &App) -> El<'_> {
                 "passwords-add-items"
             };
             let add = i18n::counted(add, p.items.len());
-            c = c.push(rows).push(action(&add, "import", Msg::Import))
+            c = c.push(action(&add, "import", Msg::Import))
         }
+        c = c.push(button("Cancel", "cancel", Msg::Back, B::Ghost));
+        let height = px(54.) + 4.;
         return c
-            .push(button("Cancel", "cancel", Msg::Back, B::Ghost))
+            .push(if p.items.len() > LONG {
+                long_list(a, height, p.items.len(), |i| {
+                    container(row(&p.items[i])).center_y(height).into()
+                })
+            } else {
+                Column::with_children(p.items.iter().map(row))
+                    .spacing(4)
+                    .into()
+            })
             .into();
     }
     let mut c = column![title(

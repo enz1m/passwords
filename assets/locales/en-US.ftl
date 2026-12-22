@@ -226,11 +226,11 @@ passwords-enter-origin = Enter an HTTPS origin, e.g. https://example.org.
 passwords-note-limit = Enter a note of up to 16 KiB.
 passwords-add-totp-key = Add the TOTP setup key.
 passwords-secret-limit = Enter a password or key up to 4 KiB without line breaks.
-passwords-document-limit = Only Passwords v1 documents up to 500 items are supported.
+passwords-document-limit = Only Passwords v1 documents up to 5000 items are supported.
 passwords-item-exists = This item already exists. Edit it instead.
-passwords-vault-limit = This vault exceeds the 512 KiB limit.
+passwords-vault-limit = This vault exceeds the 4 MiB limit.
 passwords-nothing-new = Nothing new to import. Existing items were left alone.
-passwords-import-limit = Import would exceed 500 items.
+passwords-import-limit = Import would exceed 5000 items.
 passwords-invalid-totp = Use a Base32 setup key or otpauth://totp URI. Supported: SHA1/256/512, 6/8 digits, 30/60 s.
 
 passwords-keyring-unavailable = Keyring unavailable
@@ -260,7 +260,7 @@ passwords-save-encrypted-backup = Save encrypted backup
 passwords-review-backup-csv = Review a backup or login CSV
 passwords-login-csv = Login CSV
 passwords-selection-cancelled = File selection cancelled.
-passwords-csv-row-limit = Review at most 500 login rows at once.
+passwords-csv-row-limit = Review at most 5000 login rows at once.
 
 passwords-private-settings-unavailable = Private settings unavailable. Check directory permissions and close other instances.
 passwords-pin-not-accepted = PIN not accepted. Five failed attempts pause access for a minute.

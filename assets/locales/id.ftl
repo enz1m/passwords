@@ -219,11 +219,11 @@ passwords-enter-origin = Masukkan asal HTTPS, mis. https://example.org.
 passwords-note-limit = Masukkan catatan hingga 16 KiB.
 passwords-add-totp-key = Tambahkan kunci pengaturan TOTP.
 passwords-secret-limit = Masukkan kata sandi atau kunci hingga 4 KiB tanpa jeda baris.
-passwords-document-limit = Hanya dokumen Kata Sandi v1 hingga 500 item yang didukung.
+passwords-document-limit = Hanya dokumen Kata Sandi v1 hingga 5000 item yang didukung.
 passwords-item-exists = Barang ini sudah ada. Edit saja.
-passwords-vault-limit = Gudang ini melebihi batas 512 KiB.
+passwords-vault-limit = Gudang ini melebihi batas 4 MiB.
 passwords-nothing-new = Tidak ada hal baru untuk diimpor. Barang-barang yang ada dibiarkan begitu saja.
-passwords-import-limit = Impor akan melebihi 500 item.
+passwords-import-limit = Impor akan melebihi 5000 item.
 passwords-invalid-totp = Gunakan kunci pengaturan Base32 atau otpauth://totp URI. Didukung: SHA1/256/512, 6/8 digit, 30/60 dtk.
 
 passwords-keyring-unavailable = Gantungan kunci tidak tersedia
@@ -253,7 +253,7 @@ passwords-save-encrypted-backup = Simpan cadangan terenkripsi
 passwords-review-backup-csv = Tinjau cadangan atau login CSV
 passwords-login-csv = Masuk CSV
 passwords-selection-cancelled = Pemilihan file dibatalkan.
-passwords-csv-row-limit = Tinjau maksimal 500 baris login sekaligus.
+passwords-csv-row-limit = Tinjau maksimal 5000 baris login sekaligus.
 
 passwords-private-settings-unavailable = Pengaturan pribadi tidak tersedia. Periksa izin direktori dan tutup instance lainnya.
 passwords-pin-not-accepted = PIN tidak diterima. Lima upaya gagal menjeda akses selama satu menit.

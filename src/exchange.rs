@@ -252,7 +252,7 @@ pub fn csv(bytes: &[u8]) -> Result<Logins> {
             continue;
         }
         if out.rows.len() >= MAX_ITEMS {
-            return Err("Review at most 500 login rows at once.");
+            return Err("Review at most 5000 login rows at once.");
         }
         let known = |i| [Some(url), Some(username), Some(password), name].contains(&Some(i));
         if f.iter().enumerate().any(|(i, cell)| {

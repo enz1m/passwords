@@ -151,6 +151,7 @@ pub enum Msg {
     Win(WindowCommand),
     Close,
     Resize(Size),
+    Scrolled(f32),
     Session(session_monitor::SessionEvent),
     Open,
     Save,
@@ -193,6 +194,9 @@ pub struct App {
     pub writing_web: bool,
     pub page: Page,
     pub size: Size,
+    /// How far the current page is scrolled, and the item list behind it.
+    pub scroll: f32,
+    listed: f32,
     pub has_pin: bool,
     pub data: Option<Snapshot>,
     pub edit: Entry,
@@ -285,6 +289,8 @@ impl App {
             writing_web: false,
             page: Page::Locked,
             size: SIZE,
+            scroll: 0.,
+            listed: 0.,
             has_pin: false,
             data: None,
             edit: Entry::default(),
@@ -347,7 +353,8 @@ impl App {
             .collect()
     }
     pub fn public_index(&self, i: usize) -> bool {
-        i >= self.private().len() && i < self.entries().len()
+        i.checked_sub(self.private().len())
+            .is_some_and(|i| self.web.as_ref().is_some_and(|b| i < b.rows.len()))
     }
     pub fn shared(&self) -> bool {
         self.selected.is_some_and(|i| self.public_index(i))
@@ -466,6 +473,12 @@ impl App {
         self.revealed = None;
     }
     fn change(&mut self, p: Page) {
+        if p != self.page {
+            if self.page == Page::Home {
+                self.listed = self.scroll
+            }
+            self.scroll = if p == Page::Home { self.listed } else { 0. }
+        }
         self.mask();
         self.message = None;
         self.asking = None;
@@ -1096,6 +1109,10 @@ impl App {
                     .then(move |id| id.map_or_else(Task::none, |id| c.into_task(id)));
             }
             Msg::Desktop => return self.desktop.drain(None).1,
+            Msg::Scrolled(to) => {
+                self.scroll = to;
+                return Task::none();
+            }
             Msg::Theme(e) => return self.themes.update(*e).map(|e| Msg::Theme(Box::new(e))),
             Msg::Session(e) => {
                 if e.screensaver_active || e.state != session_monitor::SessionState::Running {

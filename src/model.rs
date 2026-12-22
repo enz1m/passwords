@@ -1,10 +1,10 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use url::Url;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 pub type Result<T> = std::result::Result<T, &'static str>;
-pub const MAX_ITEMS: usize = 500;
-pub const LIMIT: usize = 512 * 1024;
+pub const MAX_ITEMS: usize = 5000;
+pub const LIMIT: usize = 4 * 1024 * 1024;
 pub const NOTHING_NEW: &str = "Nothing new to import. Existing items were left alone.";
 pub const FORMAT: &str = "This isn't a valid Passwords document.";
 pub type Text = Zeroizing<String>;
@@ -21,7 +21,7 @@ pub fn generate() -> Result<Text> {
     let random = Zeroizing::new(entropy::<24>()?);
     Ok(text(data_encoding::BASE64URL_NOPAD.encode(random.as_ref())))
 }
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Kind {
     #[default]
     Login,
@@ -148,13 +148,13 @@ impl Entry {
             self.kind.name()
         }
     }
-    pub fn conflicts(&self, b: &Self) -> bool {
-        self.id == b.id
-            || (self.kind == b.kind
-                && self.account == b.account
-                && self.site == b.site
-                && (self.kind == Kind::Login
-                    || self.name.trim().eq_ignore_ascii_case(b.name.trim())))
+    /// What makes two items the same one. A login is one account on one site.
+    fn identity(&self) -> (Kind, &str, &str, String) {
+        let name = match self.kind {
+            Kind::Login => String::new(),
+            _ => self.name.trim().to_ascii_lowercase(),
+        };
+        (self.kind, &self.account, &self.site, name)
     }
     pub fn matches(&self, q: &str) -> bool {
         q.is_empty()
@@ -193,12 +193,12 @@ impl Document {
     }
     pub fn check(&self) -> Result<()> {
         if self.schema != 1 || self.entries.len() > MAX_ITEMS {
-            return Err("Only Passwords v1 documents up to 500 items are supported.");
+            return Err("Only Passwords v1 documents up to 5000 items are supported.");
         }
-        let mut ids = HashSet::new();
-        for (i, e) in self.entries.iter().enumerate() {
+        let (mut ids, mut known) = (HashSet::new(), HashSet::new());
+        for e in &self.entries {
             e.check()?;
-            if !ids.insert(&e.id) || self.entries[..i].iter().any(|b| b.conflicts(e)) {
+            if !ids.insert(&e.id) || !known.insert(e.identity()) {
                 return Err("This item already exists. Edit it instead.");
             }
         }
@@ -208,27 +208,37 @@ impl Document {
         self.check()?;
         let bytes = Zeroizing::new(serde_json::to_vec(self).map_err(|_| FORMAT)?);
         if bytes.len() > LIMIT {
-            return Err("This vault exceeds the 512 KiB limit.");
+            return Err("This vault exceeds the 4 MiB limit.");
         }
         Ok(bytes)
     }
     /// Picks the rows that are new here. `shared` are logins saved elsewhere.
     pub fn merge(&self, rows: Vec<Entry>, shared: &[Entry], mut left: Left) -> Result<Proposal> {
-        let mut items: Vec<Entry> = Vec::new();
-        for e in rows {
-            e.check()?;
-            let mut saved = self.entries.iter().chain(shared).chain(&items);
-            match saved.find(|x| x.conflicts(&e)) {
+        for e in &rows {
+            e.check()?
+        }
+        // Later entries win, so a private item comes before a shared one.
+        let saved = || shared.iter().chain(&self.entries);
+        let mut ids: HashMap<_, _> = saved().map(|e| (e.id.as_str(), e)).collect();
+        let mut known: HashMap<_, _> = saved().map(|e| (e.identity(), e)).collect();
+        let mut items = Vec::new();
+        for e in &rows {
+            let same = known.get(&e.identity()).or_else(|| ids.get(e.id.as_str()));
+            match same {
                 Some(x) if x.value == e.value => left.saved += 1,
                 Some(_) => left.differs += 1,
-                None => items.push(e),
+                None => {
+                    ids.insert(&e.id, e);
+                    known.insert(e.identity(), e);
+                    items.push(e.clone())
+                }
             }
         }
         if items.is_empty() && left.missed() == 0 {
             return Err(NOTHING_NEW);
         }
         if self.entries.len() + items.len() > MAX_ITEMS {
-            return Err("Import would exceed 500 items.");
+            return Err("Import would exceed 5000 items.");
         }
         Ok(Proposal { items, left })
     }

@@ -220,11 +220,11 @@ passwords-enter-origin = 输入 HTTPS 来源，例如https://example.org.
 passwords-note-limit = 输入最多 16 KiB 的注释。
 passwords-add-totp-key = 添加 TOTP 设置密钥。
 passwords-secret-limit = 输入密码或密钥，最多 4 个 KiB，不换行。
-passwords-document-limit = 仅支持最多 500 个项目的密码 v1 文档。
+passwords-document-limit = 仅支持最多 5000 个项目的密码 v1 文档。
 passwords-item-exists = 该项目已经存在。改为编辑它。
-passwords-vault-limit = 此保险库超出 512 KiB 限制。
+passwords-vault-limit = 此保险库超出 4 MiB 限制。
 passwords-nothing-new = 没有可导入的新项目。现有项目已保留。
-passwords-import-limit = 导入将超过 500 个项目。
+passwords-import-limit = 导入将超过 5000 个项目。
 passwords-invalid-totp = 使用 Base32 设置键或 otpauth://totp URI。支持：SHA1/256/512、6/8 位、30/60 秒。
 
 passwords-keyring-unavailable = 密钥环不可用
@@ -254,7 +254,7 @@ passwords-save-encrypted-backup = 保存加密备份
 passwords-review-backup-csv = 查看备份或登录 CSV
 passwords-login-csv = 登录 CSV
 passwords-selection-cancelled = 文件选择已取消。
-passwords-csv-row-limit = 一次最多查看 500 个登录行。
+passwords-csv-row-limit = 一次最多查看 5000 个登录行。
 
 passwords-private-settings-unavailable = 私有设置不可用。请检查目录权限并关闭其他实例。
 passwords-pin-not-accepted = PIN 未被接受。五次失败尝试后将暂停访问一分钟。

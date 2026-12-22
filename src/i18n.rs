@@ -279,11 +279,11 @@ pub(crate) fn tr(source: &str) -> String {
         "Enter a note of up to 16 KiB." => "passwords-note-limit",
         "Add the TOTP setup key." => "passwords-add-totp-key",
         "Enter a password or key up to 4 KiB without line breaks." => "passwords-secret-limit",
-        "Only Passwords v1 documents up to 500 items are supported." => "passwords-document-limit",
+        "Only Passwords v1 documents up to 5000 items are supported." => "passwords-document-limit",
         "This item already exists. Edit it instead." => "passwords-item-exists",
-        "This vault exceeds the 512 KiB limit." => "passwords-vault-limit",
+        "This vault exceeds the 4 MiB limit." => "passwords-vault-limit",
         "Nothing new to import. Existing items were left alone." => "passwords-nothing-new",
-        "Import would exceed 500 items." => "passwords-import-limit",
+        "Import would exceed 5000 items." => "passwords-import-limit",
         "Use a Base32 setup key or otpauth://totp URI. Supported: SHA1/256/512, 6/8 digits, 30/60 s." => {
             "passwords-invalid-totp"
         }
@@ -333,7 +333,7 @@ pub(crate) fn tr(source: &str) -> String {
         "Review a backup or login CSV" => "passwords-review-backup-csv",
         "Login CSV" => "passwords-login-csv",
         "File selection cancelled." => "passwords-selection-cancelled",
-        "Review at most 500 login rows at once." => "passwords-csv-row-limit",
+        "Review at most 5000 login rows at once." => "passwords-csv-row-limit",
         "Private settings unavailable. Check directory permissions and close other instances." => {
             "passwords-private-settings-unavailable"
         }

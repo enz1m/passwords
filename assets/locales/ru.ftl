@@ -229,11 +229,11 @@ passwords-enter-origin = Введите источник HTTPS, например
 passwords-note-limit = Введите ноту до 16 KiB.
 passwords-add-totp-key = Добавьте ключ настройки TOTP.
 passwords-secret-limit = Введите пароль или ключ длиной до 4 KiB без переносов строк.
-passwords-document-limit = Поддерживаются только документы Passwords v1, содержащие до 500 элементов.
+passwords-document-limit = Поддерживаются только документы Passwords v1, содержащие до 5000 элементов.
 passwords-item-exists = Этот элемент уже существует. Вместо этого отредактируйте его.
-passwords-vault-limit = Это хранилище превышает лимит 512 KiB.
+passwords-vault-limit = Это хранилище превышает лимит 4 MiB.
 passwords-nothing-new = Ничего нового для импорта. Существующие предметы остались в покое.
-passwords-import-limit = Импорт превысит 500 позиций.
+passwords-import-limit = Импорт превысит 5000 позиций.
 passwords-invalid-totp = Используйте ключ настройки Base32 или otpauth://totp URI. Поддерживается: SHA1/256/512, 6/8 цифр, 30/60 с.
 
 passwords-keyring-unavailable = Брелок недоступен
@@ -263,7 +263,7 @@ passwords-save-encrypted-backup = Сохранить зашифрованную 
 passwords-review-backup-csv = Просмотрите резервную копию или войдите CSV
 passwords-login-csv = Войти CSV
 passwords-selection-cancelled = Выбор файла отменен.
-passwords-csv-row-limit = Просмотрите не более 500 строк входа одновременно.
+passwords-csv-row-limit = Просмотрите не более 5000 строк входа одновременно.
 
 passwords-private-settings-unavailable = Частные настройки недоступны. Проверьте разрешения каталога и закройте другие экземпляры.
 passwords-pin-not-accepted = PIN не принято. Пять неудачных попыток приостанавливают доступ на минуту.

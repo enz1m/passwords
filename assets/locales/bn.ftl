@@ -219,11 +219,11 @@ passwords-enter-origin = একটি HTTPS উৎপত্তি লিখু�
 passwords-note-limit = 16 KiB পর্যন্ত একটি নোট লিখুন।
 passwords-add-totp-key = TOTP সেটআপ কী যোগ করুন।
 passwords-secret-limit = লাইন বিরতি ছাড়াই 4 KiB পর্যন্ত একটি পাসওয়ার্ড বা কী লিখুন।
-passwords-document-limit = শুধুমাত্র পাসওয়ার্ড v1 নথি 500টি আইটেম পর্যন্ত সমর্থিত।
+passwords-document-limit = শুধুমাত্র পাসওয়ার্ড v1 নথি 5000টি আইটেম পর্যন্ত সমর্থিত।
 passwords-item-exists = এই আইটেমটি ইতিমধ্যেই বিদ্যমান। পরিবর্তে এটি সম্পাদনা করুন.
-passwords-vault-limit = এই ভল্টটি 512 KiB সীমা অতিক্রম করেছে৷
+passwords-vault-limit = এই ভল্টটি 4 MiB সীমা অতিক্রম করেছে৷
 passwords-nothing-new = আমদানি করার জন্য নতুন কিছু নেই। বিদ্যমান আইটেম একা ছেড়ে দেওয়া হয়.
-passwords-import-limit = আমদানি 500 আইটেম অতিক্রম করবে.
+passwords-import-limit = আমদানি 5000 আইটেম অতিক্রম করবে.
 passwords-invalid-totp = একটি Base32 সেটআপ কী বা otpauth://totp URI ব্যবহার করুন। সমর্থিত: SHA1/256/512, 6/8 সংখ্যা, 30/60 সেকেন্ড।
 
 passwords-keyring-unavailable = কীরিং অনুপলব্ধ৷
@@ -253,7 +253,7 @@ passwords-save-encrypted-backup = এনক্রিপ্ট করা ব্�
 passwords-review-backup-csv = একটি ব্যাকআপ পর্যালোচনা করুন বা লগইন করুন CSV
 passwords-login-csv = লগইন করুন CSV
 passwords-selection-cancelled = ফাইল নির্বাচন বাতিল করা হয়েছে৷
-passwords-csv-row-limit = একবারে সর্বাধিক 500টি লগইন সারি পর্যালোচনা করুন৷
+passwords-csv-row-limit = একবারে সর্বাধিক 5000টি লগইন সারি পর্যালোচনা করুন৷
 
 passwords-private-settings-unavailable = ব্যক্তিগত সেটিংস অনুপলব্ধ. ডিরেক্টরির অনুমতি পরীক্ষা করুন এবং অন্যান্য উদাহরণ বন্ধ করুন।
 passwords-pin-not-accepted = PIN গ্রহণ করা হয়নি। পাঁচটি ব্যর্থ প্রচেষ্টা এক মিনিটের জন্য অ্যাক্সেস বন্ধ করে দেয়।

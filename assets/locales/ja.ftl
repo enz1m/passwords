@@ -220,11 +220,11 @@ passwords-enter-origin = HTTPS 原点を入力します。 https://example.org.
 passwords-note-limit = 最大 16 KiB までのメモを入力します。
 passwords-add-totp-key = TOTP セットアップ キーを追加します。
 passwords-secret-limit = パスワードまたはキーを改行せずに 4 KiB まで入力します。
-passwords-document-limit = 最大 500 項目までのパスワード v1 ドキュメントのみがサポートされます。
+passwords-document-limit = 最大 5000 項目までのパスワード v1 ドキュメントのみがサポートされます。
 passwords-item-exists = この項目はすでに存在します。代わりに編集してください。
-passwords-vault-limit = このボールトは 512 KiB 制限を超えています。
+passwords-vault-limit = このボールトは 4 MiB 制限を超えています。
 passwords-nothing-new = 新しくインポートするものは何もありません。既存のアイテムはそのまま残されました。
-passwords-import-limit = 輸入品目は500品目を超えます。
+passwords-import-limit = 輸入品目は5000品目を超えます。
 passwords-invalid-totp = Base32 セットアップ キーまたは otpauth://totp URI を使用します。サポートされている: SHA1/256/512、6/8 桁、30/60 秒。
 
 passwords-keyring-unavailable = キーリングは使用できません
@@ -254,7 +254,7 @@ passwords-save-encrypted-backup = 暗号化されたバックアップを保存�
 passwords-review-backup-csv = バックアップを確認するか、ログインしてください CSV
 passwords-login-csv = ログイン CSV
 passwords-selection-cancelled = ファイルの選択がキャンセルされました。
-passwords-csv-row-limit = 一度に最大 500 のログイン行をレビューします。
+passwords-csv-row-limit = 一度に最大 5000 のログイン行をレビューします。
 
 passwords-private-settings-unavailable = プライベート設定は利用できません。ディレクトリのアクセス許可を確認し、他のインスタンスを閉じます。
 passwords-pin-not-accepted = PIN は受け入れられません。試行が 5 回失敗すると、アクセスが 1 分間停止されます。

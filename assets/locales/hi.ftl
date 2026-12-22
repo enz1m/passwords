@@ -219,11 +219,11 @@ passwords-enter-origin = HTTPS मूल दर्ज करें, उदा. h
 passwords-note-limit = 16 KiB तक का नोट दर्ज करें।
 passwords-add-totp-key = TOTP सेटअप कुंजी जोड़ें.
 passwords-secret-limit = बिना लाइन ब्रेक के 4 KiB तक का पासवर्ड या कुंजी दर्ज करें।
-passwords-document-limit = केवल 500 आइटम तक के पासवर्ड v1 दस्तावेज़ समर्थित हैं।
+passwords-document-limit = केवल 5000 आइटम तक के पासवर्ड v1 दस्तावेज़ समर्थित हैं।
 passwords-item-exists = यह आइटम पहले से मौजूद है. इसके बजाय इसे संपादित करें.
-passwords-vault-limit = यह वॉल्ट 512 KiB सीमा से अधिक है।
+passwords-vault-limit = यह वॉल्ट 4 MiB सीमा से अधिक है।
 passwords-nothing-new = आयात करने के लिए कुछ भी नया नहीं. मौजूदा वस्तुओं को अकेला छोड़ दिया गया था।
-passwords-import-limit = आयात 500 वस्तुओं से अधिक होगा।
+passwords-import-limit = आयात 5000 वस्तुओं से अधिक होगा।
 passwords-invalid-totp = Base32 सेटअप कुंजी या otpauth://totp URI का उपयोग करें। समर्थित: SHA1/256/512, 6/8 अंक, 30/60 सेकंड।
 
 passwords-keyring-unavailable = कीरिंग अनुपलब्ध
@@ -253,7 +253,7 @@ passwords-save-encrypted-backup = एन्क्रिप्टेड बैक
 passwords-review-backup-csv = बैकअप की समीक्षा करें या लॉगिन करें CSV
 passwords-login-csv = लॉगिन करें CSV
 passwords-selection-cancelled = फ़ाइल चयन रद्द कर दिया गया.
-passwords-csv-row-limit = एक बार में अधिकतम 500 लॉगिन पंक्तियों की समीक्षा करें।
+passwords-csv-row-limit = एक बार में अधिकतम 5000 लॉगिन पंक्तियों की समीक्षा करें।
 
 passwords-private-settings-unavailable = निजी सेटिंग्स अनुपलब्ध. निर्देशिका अनुमतियाँ जाँचें और अन्य उदाहरण बंद करें।
 passwords-pin-not-accepted = PIN स्वीकार नहीं किया गया. पाँच असफल प्रयासों से एक मिनट के लिए पहुँच रुक जाती है।

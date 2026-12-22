@@ -220,6 +220,25 @@ fn document_boundaries() {
     }
 }
 #[test]
+fn a_large_browser_export_fits_and_is_not_added_twice() {
+    let export = |value: &str| {
+        let rows: String = (0..3000)
+            .map(|i| format!("https://site{i}.example.org/login,demo,{value}\n"))
+            .collect();
+        exchange::csv(format!("url,username,password\n{rows}").as_bytes()).unwrap()
+    };
+    let mut d = Document::default();
+    let file = export("test");
+    let new = d.merge(file.rows, &[], file.left).unwrap();
+    assert_eq!((new.items.len(), new.left.rows()), (3000, 0));
+    d.entries = new.items.clone();
+    let mut d = Document::decode(&d.encode().unwrap()).unwrap();
+    d.entries.reverse();
+    let file = export("other");
+    let again = d.merge(file.rows, &[], file.left).unwrap();
+    assert_eq!((again.items.len(), again.left.differs), (0, 3000));
+}
+#[test]
 fn browser_exports_skip_and_count_what_cannot_be_used() {
     let chrome = "\u{feff}name,url,username,password,note\r\n\
         Atlas,https://EXAMPLE.org/login?next=%2F,demo@example.org,test,\r\n\
