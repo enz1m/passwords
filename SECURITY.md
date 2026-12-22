@@ -94,8 +94,10 @@ associated data. There is no attacker-chosen KDF cost. No unencrypted export
 or plaintext intermediate file. The encrypted temporary file is synced and
 published only to a new filename. An authentic file can still be an old backup.
 A selected plaintext CSV is not authenticated and may be retained by its source,
-backup system, portal or filesystem. Review new items and skipped collisions
-before accepting. Import is additive and never replaces existing entries.
+backup system, portal or filesystem. Only the scheme, host and port of each
+address are kept. Review new items and skipped rows before accepting. Import is
+additive and never replaces existing entries. After an import, Passwords offers
+to delete the CSV and does so only if its content is unchanged.
 
 ## Enzim Browser
 

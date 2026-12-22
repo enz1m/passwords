@@ -5,6 +5,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 pub type Result<T> = std::result::Result<T, &'static str>;
 pub const MAX_ITEMS: usize = 500;
 pub const LIMIT: usize = 512 * 1024;
+pub const NOTHING_NEW: &str = "Nothing new to import. Existing items were left alone.";
 pub const FORMAT: &str = "This isn't a valid Passwords document.";
 pub type Text = Zeroizing<String>;
 pub type Bytes = Zeroizing<Vec<u8>>;
@@ -211,27 +212,48 @@ impl Document {
         }
         Ok(bytes)
     }
-    pub fn merge(&self, rows: Vec<Entry>) -> Result<Proposal> {
-        let mut items = Vec::new();
-        let mut skipped = 0;
+    /// Picks the rows that are new here. `shared` are logins saved elsewhere.
+    pub fn merge(&self, rows: Vec<Entry>, shared: &[Entry], mut left: Left) -> Result<Proposal> {
+        let mut items: Vec<Entry> = Vec::new();
         for e in rows {
             e.check()?;
-            if self.entries.iter().chain(&items).any(|x| x.conflicts(&e)) {
-                skipped += 1;
-                continue;
+            let mut saved = self.entries.iter().chain(shared).chain(&items);
+            match saved.find(|x| x.conflicts(&e)) {
+                Some(x) if x.value == e.value => left.saved += 1,
+                Some(_) => left.differs += 1,
+                None => items.push(e),
             }
-            items.push(e)
         }
-        if items.is_empty() {
-            return Err("Nothing new to import. Existing items were left alone.");
+        if items.is_empty() && left.missed() == 0 {
+            return Err(NOTHING_NEW);
         }
         if self.entries.len() + items.len() > MAX_ITEMS {
             return Err("Import would exceed 500 items.");
         }
-        Ok(Proposal { items, skipped })
+        Ok(Proposal { items, left })
+    }
+}
+/// What an import leaves behind, counted by reason.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Left {
+    pub saved: usize,
+    pub differs: usize,
+    pub address: usize,
+    pub unusable: usize,
+    /// Rows whose login is imported without its notes or codes.
+    pub details: usize,
+}
+impl Left {
+    /// Rows that are not imported at all.
+    pub fn rows(&self) -> usize {
+        self.saved + self.differs + self.address + self.unusable
+    }
+    /// Rows that hold something Passwords doesn't have.
+    pub fn missed(&self) -> usize {
+        self.differs + self.address + self.unusable + self.details
     }
 }
 pub struct Proposal {
     pub items: Vec<Entry>,
-    pub skipped: usize,
+    pub left: Left,
 }

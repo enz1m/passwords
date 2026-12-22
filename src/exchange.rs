@@ -1,6 +1,7 @@
-//! Only encrypted backups leave the app. Incoming provider CSV is opt-in, logins only.
+//! Only encrypted backups leave the app. Incoming browser CSV is opt-in, logins only.
 use crate::{guard::kdf, i18n, model::*};
 use chacha20poly1305::{KeyInit, XChaCha20Poly1305, XNonce, aead::AeadInPlace};
+use sha2::{Digest, Sha256};
 use std::{
     fs::OpenOptions,
     io::{Read, Write},
@@ -11,10 +12,11 @@ use zeroize::Zeroizing;
 const MAGIC: &[u8; 8] = b"ENZPW\x01\r\n";
 const HEAD: usize = 8 + 16 + 24;
 const BAD: &str = "Wrong backup password, unsupported file or damaged backup.";
-const CSV: &str = "Use UTF-8 CSV: name,url,username,password. One login per line.";
+const CSV: &str = "This isn't a password export from Chrome or Firefox.";
 const READ: &str = "Choose a small local file you own. Links and special files are refused.";
 pub const WRITE: &str =
     "Choose a new .enzpw filename in a writable folder. Nothing is overwritten.";
+pub const KEPT: &str = "This file couldn't be deleted. Delete it in Files.";
 pub fn passphrase(s: &str) -> bool {
     s.trim().chars().count() >= 14 && s.len() <= 1024
 }
@@ -146,101 +148,128 @@ pub async fn choose(export: bool) -> Result<PathBuf> {
     };
     route(uri.as_str())
 }
-fn row(s: &str) -> Result<Vec<Text>> {
-    if s.len() > 16384 || s.contains(['\n', '\r', '\0']) {
-        return Err(CSV);
+/// Deletes an imported file, but only while it still holds what was imported.
+pub fn remove(file: &Path, digest: &[u8; 32]) -> Result<()> {
+    let same = read(file).is_ok_and(|bytes| <[u8; 32]>::from(Sha256::digest(&bytes)) == *digest);
+    if !same || std::fs::remove_file(file).is_err() {
+        return Err(KEPT);
     }
-    let mut chars = s.chars().peekable();
+    Ok(())
+}
+/// Reads one record. A damaged one is passed over and comes back as `None`.
+fn record(chars: &mut std::iter::Peekable<std::str::Chars<'_>>) -> Result<Option<Vec<Text>>> {
     let mut cells = vec![];
+    let mut whole = true;
     loop {
-        if cells.len() >= 6 {
-            return Err(CSV);
-        }
         let mut cell = text("");
-        if chars.peek() == Some(&'"') {
-            chars.next();
+        let quoted = chars.next_if_eq(&'"').is_some();
+        if quoted {
             loop {
-                match chars.next() {
-                    Some('"') if chars.peek() == Some(&'"') => {
-                        chars.next();
-                        cell.push('"')
-                    }
-                    Some('"') => break,
-                    Some(c) => cell.push(c),
-                    None => return Err(CSV),
+                match chars.next().ok_or(CSV)? {
+                    '"' if chars.next_if_eq(&'"').is_none() => break,
+                    c => cell.push(c),
                 }
             }
-        } else {
-            while let Some(&c) = chars.peek() {
-                if c == ',' {
-                    break;
-                }
-                if c == '"' {
-                    return Err(CSV);
-                }
-                chars.next();
-                cell.push(c)
-            }
+        }
+        while let Some(c) = chars.next_if(|c| !matches!(c, ',' | '\n' | '\r')) {
+            whole &= !quoted;
+            cell.push(c)
         }
         cells.push(cell);
-        match chars.next() {
-            None => return Ok(cells),
-            Some(',') => {}
-            _ => return Err(CSV),
+        if chars.next_if_eq(&',').is_none() {
+            break;
         }
     }
+    chars.next_if_eq(&'\r');
+    chars.next_if_eq(&'\n');
+    Ok(whole.then_some(cells))
 }
-pub fn csv(bytes: &[u8]) -> Result<Vec<Entry>> {
+/// Firefox columns without anything a person typed.
+const IGNORED: [&str; 6] = [
+    "httprealm",
+    "formactionorigin",
+    "guid",
+    "timecreated",
+    "timelastused",
+    "timepasswordchanged",
+];
+/// The logins of a browser's password export, and what they leave behind.
+pub struct Logins {
+    pub rows: Vec<Entry>,
+    pub left: Left,
+    pub digest: [u8; 32],
+}
+pub fn csv(bytes: &[u8]) -> Result<Logins> {
     if bytes.len() > LIMIT {
         return Err(CSV);
     }
-    let mut lines = std::str::from_utf8(bytes)
-        .map_err(|_| CSV)?
-        .trim_start_matches('\u{feff}')
-        .lines();
-    let header = row(lines.next().ok_or(CSV)?)?;
-    let labels = header.iter().map(|h| h.as_str()).collect::<Vec<_>>();
-    let offset = match labels.as_slice() {
-        ["url", "username", "password"] => 0,
-        ["name", "url", "username", "password"]
-        | ["name", "url", "username", "password", "note", "totp"]
-        | ["name", "url", "username", "password", "note"] => 1,
-        _ => return Err(CSV),
+    let input = std::str::from_utf8(bytes).map_err(|_| CSV)?;
+    let mut chars = input.trim_start_matches('\u{feff}').chars().peekable();
+    let header = record(&mut chars)?.ok_or(CSV)?;
+    let header: Vec<_> = header.iter().map(|h| h.to_lowercase()).collect();
+    let column = |name: &str| header.iter().position(|h| h == name);
+    let name = column("name");
+    let (Some(url), Some(username), Some(password)) =
+        (column("url"), column("username"), column("password"))
+    else {
+        return Err(CSV);
     };
-    let mut out = Vec::new();
-    for line in lines {
-        if out.len() >= MAX_ITEMS {
-            return Err("Review at most 500 login rows at once.");
+    let mut out = Logins {
+        rows: Vec::new(),
+        left: Left::default(),
+        digest: Sha256::digest(bytes).into(),
+    };
+    while chars.peek().is_some() {
+        let Some(f) = record(&mut chars)? else {
+            out.left.unusable += 1;
+            continue;
+        };
+        if f.iter().all(|cell| cell.is_empty()) {
+            continue;
         }
-        let f = row(line)?;
         if f.len() != header.len() {
-            return Err(CSV);
+            out.left.unusable += 1;
+            continue;
         }
-        if f[offset + 3..].iter().any(|s| !s.is_empty()) {
-            return Err(
-                "CSV must contain only logins. Remove note and TOTP data before importing.",
-            );
-        }
-        let site = origin(&f[offset])?;
-        let name = if offset == 1 && !f[0].is_empty() {
-            f[0].to_string()
-        } else {
-            site.clone()
+        let Some(site) = website(&f[url]) else {
+            out.left.address += 1;
+            continue;
         };
         let mut item = Entry {
             kind: Kind::Login,
             id: String::new(),
-            name,
+            name: name.map_or("", |i| f[i].as_str()).to_owned(),
             site,
-            account: f[offset + 1].to_string(),
-            value: f[offset + 2].to_string(),
+            account: f[username].to_string(),
+            value: f[password].to_string(),
             otp: String::new(),
         };
-        item.fresh()?;
-        out.push(item)
+        if item.fresh().is_err() {
+            item.name.clone_from(&item.site)
+        }
+        if item.fresh().is_err() {
+            out.left.unusable += 1;
+            continue;
+        }
+        if out.rows.len() >= MAX_ITEMS {
+            return Err("Review at most 500 login rows at once.");
+        }
+        let known = |i| [Some(url), Some(username), Some(password), name].contains(&Some(i));
+        if f.iter().enumerate().any(|(i, cell)| {
+            !cell.is_empty() && !known(i) && !IGNORED.contains(&header[i].as_str())
+        }) {
+            out.left.details += 1
+        }
+        out.rows.push(item)
     }
-    if out.is_empty() {
+    if out.rows.is_empty() && out.left == Left::default() {
         return Err(CSV);
     }
     Ok(out)
+}
+/// The scheme, host and port of a page address. Passwords keeps https only.
+fn website(address: &str) -> Option<String> {
+    let url = url::Url::parse(address).ok()?;
+    let site = url.origin().ascii_serialization();
+    (url.scheme() == "https" && origin(&site).is_ok()).then_some(site)
 }

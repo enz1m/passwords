@@ -159,11 +159,23 @@ passwords-import-summary = { $added ->
        *[other]{ $skipped } 跳过的项目
     }
     Adds private items only. No existing record is replaced.
+passwords-left-saved = 已保存：{ $count }
+passwords-left-differs = 已用其他密码保存：{ $count }
+passwords-left-address = 没有安全地址 (https)：{ $count }
+passwords-left-unusable = 密码缺失或无法使用：{ $count }
+passwords-left-details = 已导入，但不含备注、验证码或其他信息：{ $count }
+passwords-exported-title = 删除导出的文件？
+passwords-exported-description = 您的登录信息已保存，但此文件仍以明文保存您的密码。
+passwords-exported-missed = 含有未导入信息的行：{ $count }
+passwords-keep-file = 保留文件
+passwords-delete-file = 删除文件
+passwords-deleting-file = 正在删除文件…
+passwords-exported-deleted = 导出的文件已删除。
+passwords-exported-kept = 无法删除此文件。请在“文件”中删除。
 passwords-add-to-login = 添加到登录
 passwords-import-logins = 导入登录信息
 passwords-restore-backup = 恢复备份
-passwords-csv-warning = CSV 包含明文密码。其他应用程序可以读取该文件。仅导入您选择并信任的文件。支持的列：名称、url、用户名、密码。使用公共 HTTPS 来源，不带查询字符串。
-passwords-csv-note = CSV 中没有注释或 TOTP 秘密。将原始文件保留为私有，并在不再需要时将其删除。
+passwords-csv-exports = 支持从 Chrome 和 Firefox 导出的密码。
 passwords-restore-description = 输入原始备份密码。在您进行审核之前不会保存任何内容。
 passwords-preview-items = 预览项目
 
@@ -232,7 +244,7 @@ passwords-keyring-damaged-advice = 意外的项目或数据格式。什么都不
 passwords-keyring-timeout-advice = 在尝试其他更改之前重新打开以验证最新保存的状态。
 
 passwords-invalid-backup = 备份密码错误、文件不受支持或备份损坏。
-passwords-invalid-csv = 使用 UTF-8 CSV：名称、网址、用户名、密码。每行一次登录。
+passwords-invalid-csv = 这不是从 Chrome 或 Firefox 导出的密码文件。
 passwords-read-file-advice = 选择您拥有的一个小本地文件。链接和特殊文件被拒绝。
 passwords-write-file-advice = 在可写文件夹中选择新的 .enzpw 文件名。没有任何内容被覆盖。
 passwords-backup-password-length = 备份密码至少使用 14 个字符。
@@ -244,7 +256,6 @@ passwords-review-backup-csv = 查看备份或登录 CSV
 passwords-login-csv = 登录 CSV
 passwords-selection-cancelled = 文件选择已取消。
 passwords-csv-row-limit = 一次最多查看 500 个登录行。
-passwords-csv-logins-only = CSV 必须仅包含登录名。导入前删除注释和 TOTP 数据。
 
 passwords-private-settings-unavailable = 私有设置不可用。请检查目录权限并关闭其他实例。
 passwords-pin-not-accepted = PIN 未被接受。五次失败尝试后将暂停访问一分钟。

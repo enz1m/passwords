@@ -215,12 +215,16 @@ pub(crate) fn tr(source: &str) -> String {
         "Add to Login" => "passwords-add-to-login",
         "Import logins" => "passwords-import-logins",
         "Restore a backup" => "passwords-restore-backup",
-        "CSV contains plaintext passwords. Other apps can read the file. Import only a file you selected and trust. Supported columns: name, url, username, password. Use public HTTPS origins, without query strings." => {
-            "passwords-csv-warning"
+        "Works with password exports from Chrome and Firefox." => "passwords-csv-exports",
+        "Delete the exported file?" => "passwords-exported-title",
+        "Your logins are saved, but this file still holds your passwords in plain text." => {
+            "passwords-exported-description"
         }
-        "No notes or TOTP secrets in CSV. Keep the original private and remove it when you no longer need it." => {
-            "passwords-csv-note"
-        }
+        "Keep file" => "passwords-keep-file",
+        "Delete file" => "passwords-delete-file",
+        "Deleting the file…" => "passwords-deleting-file",
+        "The exported file was deleted." => "passwords-exported-deleted",
+        "This file couldn't be deleted. Delete it in Files." => "passwords-exported-kept",
         "Enter the original backup password. Nothing is saved before your review." => {
             "passwords-restore-description"
         }
@@ -313,7 +317,7 @@ pub(crate) fn tr(source: &str) -> String {
             "passwords-keyring-timeout-advice"
         }
         "Wrong backup password, unsupported file or damaged backup." => "passwords-invalid-backup",
-        "Use UTF-8 CSV: name,url,username,password. One login per line." => "passwords-invalid-csv",
+        "This isn't a password export from Chrome or Firefox." => "passwords-invalid-csv",
         "Choose a small local file you own. Links and special files are refused." => {
             "passwords-read-file-advice"
         }
@@ -331,9 +335,6 @@ pub(crate) fn tr(source: &str) -> String {
         "Login CSV" => "passwords-login-csv",
         "File selection cancelled." => "passwords-selection-cancelled",
         "Review at most 500 login rows at once." => "passwords-csv-row-limit",
-        "CSV must contain only logins. Remove note and TOTP data before importing." => {
-            "passwords-csv-logins-only"
-        }
         "Private settings unavailable. Check directory permissions and close other instances." => {
             "passwords-private-settings-unavailable"
         }
@@ -393,6 +394,10 @@ pub(crate) fn code_details(algorithm: &str, digits: u32, period: u64) -> String 
             ("period", Value::from(period)),
         ],
     )
+}
+
+pub(crate) fn counted(key: &str, count: usize) -> String {
+    format(key, &[("count", Value::from(count as u64))])
 }
 
 pub(crate) fn import_summary(added: usize, skipped: usize) -> String {

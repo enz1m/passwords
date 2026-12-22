@@ -158,11 +158,23 @@ passwords-import-summary = { $added ->
         [one]{ $skipped } melewatkan item
        *[other]{ $skipped } melewatkan item
     }Hanya menambahkan item pribadi. Tidak ada catatan yang ada yang diganti.
+passwords-left-saved = Sudah tersimpan: { $count }
+passwords-left-differs = Sudah tersimpan dengan kata sandi lain: { $count }
+passwords-left-address = Tanpa alamat aman (https): { $count }
+passwords-left-unusable = Kata sandi kosong atau tidak dapat digunakan: { $count }
+passwords-left-details = Diimpor tanpa catatan, kode, atau detail lain: { $count }
+passwords-exported-title = Hapus file yang diekspor?
+passwords-exported-description = Login Anda sudah tersimpan, tetapi file ini masih memuat kata sandi Anda sebagai teks biasa.
+passwords-exported-missed = Baris dengan data yang tidak diimpor: { $count }
+passwords-keep-file = Simpan file
+passwords-delete-file = Hapus file
+passwords-deleting-file = Menghapus file…
+passwords-exported-deleted = File yang diekspor telah dihapus.
+passwords-exported-kept = File ini tidak dapat dihapus. Hapus di aplikasi File.
 passwords-add-to-login = Tambahkan ke Masuk
 passwords-import-logins = Impor login
 passwords-restore-backup = Pulihkan cadangan
-passwords-csv-warning = CSV berisi kata sandi teks biasa. Aplikasi lain dapat membaca file tersebut. Impor hanya file yang Anda pilih dan percayai. Kolom yang didukung: nama, url, nama pengguna, kata sandi. Gunakan asal HTTPS publik, tanpa string kueri.
-passwords-csv-note = Tidak ada catatan atau rahasia TOTP di CSV. Jaga privasi asli dan hapus saat Anda tidak lagi membutuhkannya.
+passwords-csv-exports = Mendukung ekspor kata sandi dari Chrome dan Firefox.
 passwords-restore-description = Masukkan kata sandi cadangan asli. Tidak ada yang disimpan sebelum peninjauan Anda.
 passwords-preview-items = Pratinjau item
 
@@ -231,7 +243,7 @@ passwords-keyring-damaged-advice = Item atau format data yang tidak terduga. Tid
 passwords-keyring-timeout-advice = Buka kembali untuk memverifikasi status terakhir yang disimpan sebelum mencoba perubahan lainnya.
 
 passwords-invalid-backup = Kata sandi cadangan salah, file tidak didukung, atau cadangan rusak.
-passwords-invalid-csv = Gunakan UTF-8 CSV: nama, url, nama pengguna, kata sandi. Satu login per baris.
+passwords-invalid-csv = Ini bukan ekspor kata sandi dari Chrome atau Firefox.
 passwords-read-file-advice = Pilih file lokal kecil yang Anda miliki. Tautan dan file khusus ditolak.
 passwords-write-file-advice = Pilih nama file .enzpw baru di folder yang dapat ditulis. Tidak ada yang ditimpa.
 passwords-backup-password-length = Gunakan setidaknya 14 karakter untuk kata sandi cadangan.
@@ -243,7 +255,6 @@ passwords-review-backup-csv = Tinjau cadangan atau login CSV
 passwords-login-csv = Masuk CSV
 passwords-selection-cancelled = Pemilihan file dibatalkan.
 passwords-csv-row-limit = Tinjau maksimal 500 baris login sekaligus.
-passwords-csv-logins-only = CSV harus berisi login saja. Hapus data catatan dan TOTP sebelum mengimpor.
 
 passwords-private-settings-unavailable = Pengaturan pribadi tidak tersedia. Periksa izin direktori dan tutup instance lainnya.
 passwords-pin-not-accepted = PIN tidak diterima. Lima upaya gagal menjeda akses selama satu menit.

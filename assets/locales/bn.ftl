@@ -158,11 +158,23 @@ passwords-import-summary = { $added ->
         [one]{ $skipped } এড়িয়ে যাওয়া আইটেম
        *[other]{ $skipped } এড়িয়ে যাওয়া আইটেম
     }শুধুমাত্র ব্যক্তিগত আইটেম যোগ করে। কোন বিদ্যমান রেকর্ড প্রতিস্থাপন করা হয়.
+passwords-left-saved = আগেই সংরক্ষিত: { $count }
+passwords-left-differs = অন্য পাসওয়ার্ডসহ আগেই সংরক্ষিত: { $count }
+passwords-left-address = কোনো নিরাপদ (https) ঠিকানা নেই: { $count }
+passwords-left-unusable = পাসওয়ার্ড নেই বা ব্যবহারযোগ্য নয়: { $count }
+passwords-left-details = নোট, কোড বা অন্য তথ্য ছাড়া আমদানি করা: { $count }
+passwords-exported-title = রপ্তানি করা ফাইলটি মুছবেন?
+passwords-exported-description = আপনার লগইনগুলো সংরক্ষিত হয়েছে, কিন্তু এই ফাইলে আপনার পাসওয়ার্ড এখনও সাধারণ টেক্সটে আছে।
+passwords-exported-missed = যেসব সারির কিছু তথ্য আমদানি হয়নি: { $count }
+passwords-keep-file = ফাইল রাখুন
+passwords-delete-file = ফাইল মুছুন
+passwords-deleting-file = ফাইল মোছা হচ্ছে…
+passwords-exported-deleted = রপ্তানি করা ফাইলটি মোছা হয়েছে।
+passwords-exported-kept = এই ফাইলটি মোছা যায়নি। ফাইল অ্যাপে এটি মুছুন।
 passwords-add-to-login = লগইন এ যোগ করুন
 passwords-import-logins = লগইন আমদানি করুন
 passwords-restore-backup = একটি ব্যাকআপ পুনরুদ্ধার করুন
-passwords-csv-warning = CSV এ প্লেইনটেক্সট পাসওয়ার্ড রয়েছে। অন্যান্য অ্যাপ ফাইল পড়তে পারে। শুধুমাত্র আপনার নির্বাচিত এবং বিশ্বাসযোগ্য একটি ফাইল আমদানি করুন৷ সমর্থিত কলাম: নাম, url, ব্যবহারকারীর নাম, পাসওয়ার্ড। ক্যোয়ারী স্ট্রিং ছাড়াই সর্বজনীন HTTPS অরিজিন ব্যবহার করুন।
-passwords-csv-note = CSV এ কোনো নোট বা TOTP গোপনীয়তা নেই। আসলটি ব্যক্তিগত রাখুন এবং আপনার আর প্রয়োজন না হলে এটি সরিয়ে ফেলুন।
+passwords-csv-exports = Chrome ও Firefox থেকে রপ্তানি করা পাসওয়ার্ডের সঙ্গে কাজ করে।
 passwords-restore-description = আসল ব্যাকআপ পাসওয়ার্ড লিখুন। আপনার পর্যালোচনার আগে কিছুই সংরক্ষিত হয় না।
 passwords-preview-items = পূর্বরূপ আইটেম
 
@@ -231,7 +243,7 @@ passwords-keyring-damaged-advice = অপ্রত্যাশিত আইট�
 passwords-keyring-timeout-advice = আরেকটি পরিবর্তন করার চেষ্টা করার আগে সর্বশেষ সংরক্ষিত অবস্থা যাচাই করতে পুনরায় খুলুন।
 
 passwords-invalid-backup = ভুল ব্যাকআপ পাসওয়ার্ড, অসমর্থিত ফাইল বা ক্ষতিগ্রস্ত ব্যাকআপ।
-passwords-invalid-csv = UTF-8 CSV ব্যবহার করুন: নাম, url, ব্যবহারকারীর নাম, পাসওয়ার্ড। প্রতি লাইনে একটি লগইন।
+passwords-invalid-csv = এটি Chrome বা Firefox থেকে রপ্তানি করা পাসওয়ার্ড ফাইল নয়।
 passwords-read-file-advice = আপনার মালিকানাধীন একটি ছোট স্থানীয় ফাইল চয়ন করুন। লিঙ্ক এবং বিশেষ ফাইল প্রত্যাখ্যান করা হয়.
 passwords-write-file-advice = একটি লিখনযোগ্য ফোল্ডারে একটি নতুন .enzpw ফাইলের নাম চয়ন করুন৷ কিছুই ওভাররাইট করা হয় না.
 passwords-backup-password-length = ব্যাকআপ পাসওয়ার্ডের জন্য কমপক্ষে 14টি অক্ষর ব্যবহার করুন।
@@ -243,7 +255,6 @@ passwords-review-backup-csv = একটি ব্যাকআপ পর্যা
 passwords-login-csv = লগইন করুন CSV
 passwords-selection-cancelled = ফাইল নির্বাচন বাতিল করা হয়েছে৷
 passwords-csv-row-limit = একবারে সর্বাধিক 500টি লগইন সারি পর্যালোচনা করুন৷
-passwords-csv-logins-only = CSV শুধুমাত্র লগইন থাকতে হবে। আমদানি করার আগে নোট এবং TOTP ডেটা সরান৷
 
 passwords-private-settings-unavailable = ব্যক্তিগত সেটিংস অনুপলব্ধ. ডিরেক্টরির অনুমতি পরীক্ষা করুন এবং অন্যান্য উদাহরণ বন্ধ করুন।
 passwords-pin-not-accepted = PIN গ্রহণ করা হয়নি। পাঁচটি ব্যর্থ প্রচেষ্টা এক মিনিটের জন্য অ্যাক্সেস বন্ধ করে দেয়।

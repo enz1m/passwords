@@ -261,7 +261,7 @@ fn main_view(a: &App) -> El<'_> {
                 Page::Tools => "Settings",
                 Page::Pin | Page::RemovePin => "App PIN",
                 Page::Export | Page::ConfirmExport => "Backup",
-                Page::Import | Page::Review => "Import",
+                Page::Import | Page::Review | Page::Exported => "Import",
                 Page::Detail => "Item",
                 Page::Delete => "Delete item",
                 _ => "Passwords",
@@ -325,7 +325,7 @@ fn body(a: &App) -> El<'_> {
  Page::Home=>home(a),Page::Add=>add(a), Page::Detail=>item(a),Page::Editor=>editor(a),
  Page::Publish=>column![title("Share a separate copy?",21.),card(column![title(a.item().map_or("",|e|e.name.as_str()),16.),detail(a.item().map_or("",|e|e.site.as_str())),detail(a.item().map_or("",|e|e.account.as_str()))].spacing(5)),detail("Copy the website, title, account and password to the shared Login store. Codes stay private. The original stays separate, so later changes to it won’t sync."),detail("The default Enzim Browser profile can use the shared login without the app PIN."),action("Create shared copy","publish",Msg::Publish),button("Cancel","cancel",Msg::Back,B::Ghost)].spacing(14).into(),
  Page::Delete=>column![title("Delete this item?",21.),card(title(a.item().map_or("",|e|e.name.as_str()),16.)),detail(if a.shared(){"Removes this login from Passwords and the linked browser. This cannot be undone."}else{"The item, including any verification key, will be removed from Login. This can’t be undone."}),row![button("Cancel","cancel",Msg::Back,B::Primary),Space::new().width(Fill),button("Delete","delete",Msg::Delete,B::Destructive)]].spacing(14).into(),
- Page::Tools=>tools(a),Page::Pin|Page::RemovePin=>pin(a),Page::Export|Page::ConfirmExport=>export(a),Page::Import|Page::Review=>import(a),
+ Page::Tools=>tools(a),Page::Pin|Page::RemovePin=>pin(a),Page::Export|Page::ConfirmExport=>export(a),Page::Import|Page::Review=>import(a),Page::Exported=>exported(a),
  })
     }
     let content = container(c)
@@ -903,15 +903,35 @@ fn import(a: &App) -> El<'_> {
                     .spacing(10),
             )
         }
-        return column![
+        let mut c = column![
             title("Review import", 21.),
-            detail(i18n::import_summary(p.items.len(), p.skipped)),
-            rows,
-            action("Add to Login", "import", Msg::Import),
-            button("Cancel", "cancel", Msg::Back, B::Ghost)
+            detail(i18n::import_summary(p.items.len(), p.left.rows())),
         ]
-        .spacing(13)
-        .into();
+        .spacing(13);
+        if a.exported.is_some() {
+            let left: Vec<_> = [
+                ("passwords-left-saved", p.left.saved),
+                ("passwords-left-differs", p.left.differs),
+                ("passwords-left-address", p.left.address),
+                ("passwords-left-unusable", p.left.unusable),
+                ("passwords-left-details", p.left.details),
+            ]
+            .into_iter()
+            .filter(|(_, count)| *count > 0)
+            .map(|(key, count)| detail(i18n::counted(key, count)))
+            .collect();
+            if !left.is_empty() {
+                c = c.push(card(Column::with_children(left).spacing(4)))
+            }
+        }
+        if !p.items.is_empty() {
+            c = c
+                .push(rows)
+                .push(action("Add to Login", "import", Msg::Import))
+        }
+        return c
+            .push(button("Cancel", "cancel", Msg::Back, B::Ghost))
+            .into();
     }
     let mut c = column![title(
         if a.is_csv() {
@@ -922,22 +942,13 @@ fn import(a: &App) -> El<'_> {
         20.
     )]
     .spacing(12);
-    if let Some(name) = a
-        .import
-        .as_deref()
-        .and_then(|p| p.file_name())
-        .and_then(|s| s.to_str())
-        .filter(|s| {
-            s.len() <= 160
-                && !s.chars().any(|c| {
-                    c.is_control() || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
-                })
-        })
-    {
+    if let Some(name) = a.import.as_deref().and_then(file_name) {
         c = c.push(line(name))
     }
     if a.is_csv() {
-        c=c.push(detail("CSV contains plaintext passwords. Other apps can read the file. Import only a file you selected and trust. Supported columns: name, url, username, password. Use public HTTPS origins, without query strings.")).push(card(detail("No notes or TOTP secrets in CSV. Keep the original private and remove it when you no longer need it.")))
+        c = c.push(detail(
+            "Works with password exports from Chrome and Firefox.",
+        ))
     } else {
         c = c
             .push(detail(
@@ -954,4 +965,41 @@ fn import(a: &App) -> El<'_> {
     }
     c.push(action("Preview items", "preview", Msg::Review))
         .into()
+}
+/// The name of a file, unless it could pass for something else.
+fn file_name(path: &std::path::Path) -> Option<&str> {
+    path.file_name().and_then(|s| s.to_str()).filter(|s| {
+        s.len() <= 160
+            && !s.chars().any(|c| {
+                c.is_control() || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}')
+            })
+    })
+}
+fn exported(a: &App) -> El<'_> {
+    let mut c = column![title("Delete the exported file?", 21.)].spacing(14);
+    if let Some(file) = &a.exported {
+        if let Some(name) = file_name(&file.path) {
+            c = c.push(card(line(name)))
+        }
+        c = c.push(detail(
+            "Your logins are saved, but this file still holds your passwords in plain text.",
+        ));
+        if file.missed > 0 {
+            c = c.push(detail(i18n::counted(
+                "passwords-exported-missed",
+                file.missed,
+            )))
+        }
+    }
+    c.push(row![
+        button("Keep file", "keep", Msg::Back, B::Primary),
+        Space::new().width(Fill),
+        button(
+            "Delete file",
+            "delete-file",
+            Msg::DeleteExported,
+            B::Destructive
+        )
+    ])
+    .into()
 }

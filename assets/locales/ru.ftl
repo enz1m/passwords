@@ -158,11 +158,23 @@ passwords-import-summary = { $added ->
         [one]{ $skipped } пропущенный элемент
        *[other]{ $skipped } пропущенные элементы
     }Добавляет только личные элементы. Никакая существующая запись не заменяется.
+passwords-left-saved = Уже сохранены: { $count }
+passwords-left-differs = Уже сохранены с другим паролем: { $count }
+passwords-left-address = Нет безопасного адреса (https): { $count }
+passwords-left-unusable = Пароль отсутствует или непригоден: { $count }
+passwords-left-details = Импортированы без заметок, кодов и других данных: { $count }
+passwords-exported-title = Удалить экспортированный файл?
+passwords-exported-description = Логины сохранены, но в этом файле ваши пароли по-прежнему хранятся открытым текстом.
+passwords-exported-missed = Строки с неимпортированными данными: { $count }
+passwords-keep-file = Оставить файл
+passwords-delete-file = Удалить файл
+passwords-deleting-file = Удаление файла…
+passwords-exported-deleted = Экспортированный файл удалён.
+passwords-exported-kept = Не удалось удалить этот файл. Удалите его в приложении «Файлы».
 passwords-add-to-login = Добавить в систему
 passwords-import-logins = Импортировать логины
 passwords-restore-backup = Восстановить резервную копию
-passwords-csv-warning = CSV содержит пароли в виде открытого текста. Другие приложения могут прочитать файл. Импортируйте только тот файл, который вы выбрали и которому доверяете. Поддерживаемые столбцы: имя, URL, имя пользователя, пароль. Используйте общедоступные источники HTTPS без строк запроса.
-passwords-csv-note = Никаких примечаний или секретов TOTP в CSV. Сохраните оригинал в тайне и удалите его, когда он вам больше не понадобится.
+passwords-csv-exports = Подходят пароли, экспортированные из Chrome и Firefox.
 passwords-restore-description = Введите исходный резервный пароль. До вашего отзыва ничего не сохраняется.
 passwords-preview-items = Предварительный просмотр элементов
 
@@ -231,7 +243,7 @@ passwords-keyring-damaged-advice = Неожиданный элемент или 
 passwords-keyring-timeout-advice = Откройте повторно, чтобы проверить последнее сохраненное состояние, прежде чем пытаться внести еще одно изменение.
 
 passwords-invalid-backup = Неправильный пароль резервной копии, неподдерживаемый файл или поврежденная резервная копия.
-passwords-invalid-csv = Используйте UTF-8 CSV: имя, URL, имя пользователя, пароль. Один логин на строку.
+passwords-invalid-csv = Это не файл паролей, экспортированный из Chrome или Firefox.
 passwords-read-file-advice = Выберите небольшой локальный файл, который у вас есть. Ссылки и специальные файлы запрещены.
 passwords-write-file-advice = Выберите новое имя файла .enzpw в доступной для записи папке. Ничего не перезаписывается.
 passwords-backup-password-length = Используйте не менее 14 символов для резервного пароля.
@@ -243,7 +255,6 @@ passwords-review-backup-csv = Просмотрите резервную копи
 passwords-login-csv = Войти CSV
 passwords-selection-cancelled = Выбор файла отменен.
 passwords-csv-row-limit = Просмотрите не более 500 строк входа одновременно.
-passwords-csv-logins-only = CSV должен содержать только логины. Перед импортом удалите примечание и данные TOTP.
 
 passwords-private-settings-unavailable = Частные настройки недоступны. Проверьте разрешения каталога и закройте другие экземпляры.
 passwords-pin-not-accepted = PIN не принято. Пять неудачных попыток приостанавливают доступ на минуту.

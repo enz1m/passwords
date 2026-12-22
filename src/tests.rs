@@ -220,25 +220,46 @@ fn document_boundaries() {
     }
 }
 #[test]
-fn csv_preview_is_login_only_and_non_destructive() {
-    let rows=exchange::csv(b"\xef\xbb\xbfname,url,username,password,note,totp\r\nAtlas,https://EXAMPLE.org,demo@example.org,test,,\r\n\"Hello, club\",https://example.com/x,guest,\"a,\"\"b\",,\r\nClub,https://example.com,guest,test,,\r\n").unwrap();
+fn browser_exports_skip_and_count_what_cannot_be_used() {
+    let chrome = "\u{feff}name,url,username,password,note\r\n\
+        Atlas,https://EXAMPLE.org/login?next=%2F,demo@example.org,test,\r\n\
+        \"Hello, club\",https://example.com:8443/x#top,guest,\"a,\"\"b\",\"two\nlines\"\r\n\
+        Again,https://example.com:8443/other,guest,test,\r\n\
+        Router,http://192.0.2.1/,admin,test,\r\n\
+        App,android://hash@org.example/,demo,test,\r\n\
+        Empty,https://example.net/,demo,,\r\n\
+        \"Broken\"x,https://example.net/,demo,test,\r\n";
+    let file = exchange::csv(chrome.as_bytes()).unwrap();
     let d = synthetic();
-    let proposal = d.merge(rows).unwrap();
-    assert_eq!(
-        (d.entries.len(), proposal.items.len(), proposal.skipped),
-        (5, 1, 2)
-    );
-    assert!(proposal.items[0].value == "a,\"b");
-    for row in [
+    let proposal = d.merge(file.rows, &[], file.left).unwrap();
+    let new = &proposal.items[..];
+    assert!(new.len() == 1 && new[0].value == "a,\"b" && new[0].site == "https://example.com:8443");
+    let left = model::Left {
+        differs: 2,
+        address: 2,
+        unusable: 2,
+        details: 1,
+        ..model::Left::default()
+    };
+    assert_eq!(proposal.left, left);
+
+    let firefox = "\"url\",\"username\",\"password\",\"httpRealm\",\"formActionOrigin\",\"guid\",\"timeCreated\",\"timeLastUsed\",\"timePasswordChanged\"\n\
+        \"https://example.net\",\"demo\",\"test\",,\"https://example.net\",\"{1}\",\"1\",\"1\",\"1\"\n";
+    let file = exchange::csv(firefox.as_bytes()).unwrap();
+    assert!(file.rows.len() == 1 && file.left == model::Left::default());
+    for bad in [
         "url,password\nhttps://example.org,x",
-        "name,url,username,password,note,totp\nA,https://example.org,u,p,,test",
-        "name,url,username,password,note\nA,https://example.org,u,p,test",
-        "url,username,password\nhttps://example.org,user,\"abc\nxyz\"",
         "url,username,password\nhttps://example.org,user,\"abc",
-        "url,username,password\nhttp://example.org,user,x",
     ] {
-        assert!(exchange::csv(row.as_bytes()).is_err())
+        assert!(exchange::csv(bad.as_bytes()).is_err())
     }
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("export.csv");
+    std::fs::write(&path, "changed since").unwrap();
+    assert!(exchange::remove(&path, &file.digest).is_err() && path.exists());
+    std::fs::write(&path, firefox).unwrap();
+    assert!(exchange::remove(&path, &file.digest).is_ok() && !path.exists());
 }
 #[test]
 fn authenticated_backup_roundtrip_and_tamper() {
@@ -417,7 +438,7 @@ fn review_is_explicit_clear_and_reversible() {
     receive(&mut a, Outcome::File("test.csv".into()));
     receive(
         &mut a,
-        Outcome::Rows(
+        Outcome::Logins(
             exchange::csv(b"url,username,password\nhttps://example.edu,demo,fake").unwrap(),
         ),
     );

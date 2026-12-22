@@ -93,6 +93,7 @@ pub enum Page {
     ConfirmExport,
     Import,
     Review,
+    Exported,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Field {
@@ -111,6 +112,13 @@ pub enum Field {
 pub enum Leave {
     Back,
     Close,
+}
+/// A browser's password export whose logins are imported.
+pub struct Exported {
+    pub path: PathBuf,
+    pub digest: [u8; 32],
+    /// Rows that hold something only this file has.
+    pub missed: usize,
 }
 /// An unsaved item held out of sight while the app is locked.
 struct Draft {
@@ -154,6 +162,7 @@ pub enum Msg {
     Import,
     Export,
     ConfirmExport,
+    DeleteExported,
     Search,
     Done(u64, Arc<Mutex<Option<Outcome>>>),
 }
@@ -170,6 +179,8 @@ pub enum Outcome {
     PinChanged(bool),
     File(PathBuf),
     Rows(Vec<Entry>),
+    Logins(exchange::Logins),
+    Deleted(Result<()>),
     Exported,
     Copied(bool),
     Notice(&'static str),
@@ -194,6 +205,7 @@ pub struct App {
     pub note: Option<text_editor::Content>,
     pub import: Option<PathBuf>,
     pub proposal: Option<Proposal>,
+    pub exported: Option<Exported>,
     pub token: Option<otp::Token>,
     pub time: u64,
     pub message: Option<&'static str>,
@@ -285,6 +297,7 @@ impl App {
             note: None,
             import: None,
             proposal: None,
+            exported: None,
             token: None,
             time: now(),
             message: None,
@@ -473,6 +486,9 @@ impl App {
         }
         if p != Page::Review {
             self.proposal = None
+        }
+        if !matches!(p, Page::Review | Page::Exported) {
+            self.exported = None
         }
         if !matches!(
             p,
@@ -680,8 +696,14 @@ impl App {
                 let changed = self.data.is_some();
                 self.system_prompt = false;
                 self.data = Some(snapshot);
+                let exported = self.exported.take();
                 self.change(Page::Home);
                 self.query.zeroize();
+                if exported.is_some() {
+                    self.change(Page::Exported);
+                    self.exported = exported;
+                    return Task::none();
+                }
                 if changed {
                     self.message = Some("Saved to Login.")
                 }
@@ -703,7 +725,8 @@ impl App {
             }
             Outcome::Rows(rows) => {
                 if let Some(d) = &self.data {
-                    match d.doc.merge(rows) {
+                    match d.doc.merge(rows, &[], Left::default()) {
+                        Ok(v) if v.items.is_empty() => self.message = Some(NOTHING_NEW),
                         Ok(v) => {
                             self.change(Page::Review);
                             self.proposal = Some(v)
@@ -712,6 +735,30 @@ impl App {
                     }
                 }
             }
+            Outcome::Logins(file) => {
+                let shared = self.web.as_ref().map_or(&[][..], |web| &web.rows);
+                if let (Some(d), Some(path)) = (&self.data, self.import.clone()) {
+                    match d.doc.merge(file.rows, shared, file.left) {
+                        Ok(v) => {
+                            self.change(Page::Review);
+                            self.exported = Some(Exported {
+                                path,
+                                digest: file.digest,
+                                missed: v.left.missed(),
+                            });
+                            self.proposal = Some(v)
+                        }
+                        Err(e) => self.message = Some(e),
+                    }
+                }
+            }
+            Outcome::Deleted(result) => match result {
+                Ok(()) => {
+                    self.change(Page::Home);
+                    self.message = Some("The exported file was deleted.")
+                }
+                Err(e) => self.message = Some(e),
+            },
             Outcome::Exported => {
                 self.change(Page::Tools);
                 self.message = Some("Encrypted backup saved.")
@@ -862,17 +909,27 @@ impl App {
             let result = tokio::task::spawn_blocking(move || {
                 let bytes = exchange::read(&path)?;
                 if csv {
-                    exchange::csv(&bytes)
+                    exchange::csv(&bytes).map(Outcome::Logins)
                 } else {
-                    exchange::unpack(&bytes, &pass).map(|d| d.entries)
+                    exchange::unpack(&bytes, &pass).map(|d| Outcome::Rows(d.entries))
                 }
             })
             .await;
             match result {
-                Ok(Ok(v)) => Outcome::Rows(v),
+                Ok(Ok(v)) => v,
                 Ok(Err(e)) => Outcome::Notice(e),
                 Err(_) => Outcome::Notice("Couldn't read this file."),
             }
+        })
+    }
+    fn delete_exported(&mut self) -> Task<Msg> {
+        let Some(file) = &self.exported else {
+            return Task::none();
+        };
+        let (path, digest) = (file.path.clone(), file.digest);
+        self.run("Deleting the file…", async move {
+            let result = tokio::task::spawn_blocking(move || exchange::remove(&path, &digest));
+            Outcome::Deleted(result.await.unwrap_or(Err(exchange::KEPT)))
         })
     }
     pub fn is_csv(&self) -> bool {
@@ -1186,7 +1243,9 @@ impl App {
             }
             Msg::Review if self.page == Import => self.preview(),
             Msg::Import if self.page == Review => {
-                if let (Some(p), Some(data)) = (&self.proposal, &self.data) {
+                if let (Some(p), Some(data)) = (&self.proposal, &self.data)
+                    && !p.items.is_empty()
+                {
                     let mut d = data.doc.clone();
                     d.entries.extend_from_slice(&p.items);
                     self.commit(d)
@@ -1206,6 +1265,7 @@ impl App {
                 Task::none()
             }
             Msg::ConfirmExport if self.page == ConfirmExport => self.export(),
+            Msg::DeleteExported if self.page == Exported => self.delete_exported(),
             Msg::Copy(f) if self.page == Detail => self.copy(f),
             _ => Task::none(),
         }

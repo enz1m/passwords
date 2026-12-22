@@ -159,11 +159,23 @@ passwords-import-summary = { $added ->
        *[other] { $skipped } skipped items
     }
     Adds private items only. No existing record is replaced.
+passwords-left-saved = Already saved: { $count }
+passwords-left-differs = Already saved with another password: { $count }
+passwords-left-address = No secure (https) address: { $count }
+passwords-left-unusable = Missing or unusable password: { $count }
+passwords-left-details = Imported without notes, codes or other details: { $count }
+passwords-exported-title = Delete the exported file?
+passwords-exported-description = Your logins are saved, but this file still holds your passwords in plain text.
+passwords-exported-missed = Rows with something that was not imported: { $count }
+passwords-keep-file = Keep file
+passwords-delete-file = Delete file
+passwords-deleting-file = Deleting the file…
+passwords-exported-deleted = The exported file was deleted.
+passwords-exported-kept = This file couldn’t be deleted. Delete it in Files.
 passwords-add-to-login = Add to Login
 passwords-import-logins = Import logins
 passwords-restore-backup = Restore a backup
-passwords-csv-warning = CSV contains plaintext passwords. Other apps can read the file. Import only a file you selected and trust. Supported columns: name, url, username, password. Use public HTTPS origins, without query strings.
-passwords-csv-note = No notes or TOTP secrets in CSV. Keep the original private and remove it when you no longer need it.
+passwords-csv-exports = Works with password exports from Chrome and Firefox.
 passwords-restore-description = Enter the original backup password. Nothing is saved before your review.
 passwords-preview-items = Preview items
 
@@ -232,7 +244,7 @@ passwords-keyring-damaged-advice = Unexpected item or data format. Nothing will 
 passwords-keyring-timeout-advice = Reopen to verify the latest saved state before trying another change.
 
 passwords-invalid-backup = Wrong backup password, unsupported file or damaged backup.
-passwords-invalid-csv = Use UTF-8 CSV: name,url,username,password. One login per line.
+passwords-invalid-csv = This isn’t a password export from Chrome or Firefox.
 passwords-read-file-advice = Choose a small local file you own. Links and special files are refused.
 passwords-write-file-advice = Choose a new .enzpw filename in a writable folder. Nothing is overwritten.
 passwords-backup-password-length = Use at least 14 characters for the backup password.
@@ -244,7 +256,6 @@ passwords-review-backup-csv = Review a backup or login CSV
 passwords-login-csv = Login CSV
 passwords-selection-cancelled = File selection cancelled.
 passwords-csv-row-limit = Review at most 500 login rows at once.
-passwords-csv-logins-only = CSV must contain only logins. Remove note and TOTP data before importing.
 
 passwords-private-settings-unavailable = Private settings unavailable. Check directory permissions and close other instances.
 passwords-pin-not-accepted = PIN not accepted. Five failed attempts pause access for a minute.

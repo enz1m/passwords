@@ -158,11 +158,23 @@ passwords-import-summary = { $added ->
         [one]{ $skipped } アイテムがスキップされました
        *[other]{ $skipped } アイテムがスキップされました
     }プライベートアイテムのみを追加します。既存のレコードは置き換えられません。
+passwords-left-saved = 保存済み：{ $count }
+passwords-left-differs = 別のパスワードで保存済み：{ $count }
+passwords-left-address = 安全なアドレス（https）なし：{ $count }
+passwords-left-unusable = パスワードがない、または使用不可：{ $count }
+passwords-left-details = メモ、コード、その他の情報を除いてインポート：{ $count }
+passwords-exported-title = エクスポートしたファイルを削除しますか？
+passwords-exported-description = ログイン情報は保存されましたが、このファイルにはパスワードが平文のまま残っています。
+passwords-exported-missed = インポートされなかった情報がある行：{ $count }
+passwords-keep-file = ファイルを残す
+passwords-delete-file = ファイルを削除
+passwords-deleting-file = ファイルを削除しています…
+passwords-exported-deleted = エクスポートしたファイルを削除しました。
+passwords-exported-kept = このファイルを削除できませんでした。「ファイル」で削除してください。
 passwords-add-to-login = ログインに追加
 passwords-import-logins = ログインのインポート
 passwords-restore-backup = バックアップを復元する
-passwords-csv-warning = CSV には平文のパスワードが含まれています。他のアプリはファイルを読み取ることができます。選択した信頼できるファイルのみをインポートします。サポートされている列: 名前、URL、ユーザー名、パスワード。クエリ文字列を使用せずに、パブリック HTTPS オリジンを使用します。
-passwords-csv-note = CSV にはメモや TOTP の秘密はありません。オリジナルは非公開にしておき、不要になったら削除してください。
+passwords-csv-exports = Chrome と Firefox からエクスポートしたパスワードに対応しています。
 passwords-restore-description = 元のバックアップパスワードを入力します。レビューするまでは何も保存されません。
 passwords-preview-items = アイテムをプレビューする
 
@@ -231,7 +243,7 @@ passwords-keyring-damaged-advice = 予期しない項目またはデータ形式
 passwords-keyring-timeout-advice = 別の変更を試みる前に、もう一度開いて最新の保存状態を確認してください。
 
 passwords-invalid-backup = 間違ったバックアップ パスワード、サポートされていないファイル、または破損したバックアップ。
-passwords-invalid-csv = UTF-8 CSVを使用してください: name,url,username,password。1行に1つのログイン。
+passwords-invalid-csv = Chrome または Firefox からエクスポートしたパスワードファイルではありません。
 passwords-read-file-advice = 所有する小さなローカルファイルを選択してください。リンクと特殊ファイルは拒否されます。
 passwords-write-file-advice = 書き込み可能なフォルダーで新しい .enzpw ファイル名を選択します。 Nothing is overwritten.
 passwords-backup-password-length = バックアップパスワードには少なくとも 14 文字を使用してください。
@@ -243,7 +255,6 @@ passwords-review-backup-csv = バックアップを確認するか、ログイ�
 passwords-login-csv = ログイン CSV
 passwords-selection-cancelled = ファイルの選択がキャンセルされました。
 passwords-csv-row-limit = 一度に最大 500 のログイン行をレビューします。
-passwords-csv-logins-only = CSV にはログインのみを含める必要があります。インポートする前にメモと TOTP データを削除してください。
 
 passwords-private-settings-unavailable = プライベート設定は利用できません。ディレクトリのアクセス許可を確認し、他のインスタンスを閉じます。
 passwords-pin-not-accepted = PIN は受け入れられません。試行が 5 回失敗すると、アクセスが 1 分間停止されます。
