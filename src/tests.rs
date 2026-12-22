@@ -108,6 +108,24 @@ fn shot(a: &App, d: &Path, label: &str) {
             .unwrap()
     )
 }
+fn place(a: &App, id: &str) -> Option<iced::Rectangle> {
+    let mut ui = iced_test::Simulator::with_size(Default::default(), a.size, view::root(a));
+    ui.find(Id::from(id.to_owned())).unwrap().visible_bounds()
+}
+#[test]
+fn copying_leaves_the_page_in_place() {
+    let (_tmp, mut a) = setup(false);
+    loaded(&mut a, &synthetic());
+    send(&mut a, Msg::Select(0));
+    let before = place(&a, "copy");
+    assert!(before.is_some());
+    send(&mut a, Msg::Copy(Field::Value));
+    assert!(a.busy.is_some());
+    assert_eq!(place(&a, "copy"), before);
+    receive(&mut a, Outcome::Copied(true));
+    assert_eq!(a.toasts.len(), 1);
+    assert_eq!(place(&a, "copy"), before);
+}
 #[test]
 fn guard_stale_session_and_redaction() {
     let (_tmp, mut a) = setup(false);

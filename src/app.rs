@@ -18,6 +18,8 @@ use enzui_widgets::{
     save_changes_dialog::{SaveChangesAction, SaveChangesEvent, save_changes_action_id},
     single_instance::SingleInstance,
     title_bar_gesture::WindowCommand,
+    toast::ToastTone,
+    toast_host::{ToastEvent, ToastHost, ToastSpec},
 };
 use iced::{
     Size, Subscription, Task,
@@ -35,6 +37,7 @@ use zeroize::Zeroize;
 pub const SIZE: Size = Size::new(384., 556.);
 pub const MIN: Size = Size::new(320., 408.);
 pub const IDLE: i64 = 120;
+const COPYING: &str = "Copying securely…";
 pub const DRAFT_KEPT: &str = "Your unsaved item is kept and returns when you unlock.";
 pub const DRAFT_DIALOG: &str = "passwords-unsaved";
 pub fn now() -> u64 {
@@ -134,6 +137,7 @@ pub enum Msg {
     Publish,
     ReloadWeb,
     Regain,
+    Toast(ToastEvent),
     Input(Field, Text),
     Toggle(Field),
     Note(text_editor::Action),
@@ -213,6 +217,8 @@ pub struct App {
     pub token: Option<otp::Token>,
     pub time: u64,
     pub message: Option<&'static str>,
+    /// Short confirmations, which never move the page.
+    pub toasts: ToastHost,
     pub busy: Option<&'static str>,
     pub last: i64,
     pub asking: Option<(Leave, ModalFocusLifecycle)>,
@@ -307,6 +313,7 @@ impl App {
             token: None,
             time: now(),
             message: None,
+            toasts: ToastHost::new().id_prefix("passwords-toast"),
             busy: None,
             last: boot(),
             asking: None,
@@ -461,6 +468,12 @@ impl App {
                     Msg::Refresh
                 })
             }));
+        }
+        if self.toasts.next_expiry().is_some() {
+            s.push(
+                iced::time::every(Duration::from_millis(250))
+                    .map(|now| Msg::Toast(ToastEvent::Tick(now))),
+            )
         }
         if self.ticking() {
             s.push(iced::time::every(Duration::from_secs(1)).map(|_| Msg::Refresh))
@@ -659,6 +672,17 @@ impl App {
         self.message = Some(line);
         Task::none()
     }
+    fn confirm(&mut self, tone: ToastTone, line: &'static str) {
+        self.toasts.push(
+            ToastSpec::new(crate::i18n::tr(line))
+                .tone(tone)
+                .coalesce_key("confirmation"),
+        );
+    }
+    /// The work that takes over the page. Copying leaves the page as it is.
+    pub fn working(&self) -> Option<&'static str> {
+        self.busy.filter(|label| *label != COPYING)
+    }
     fn done(&mut self, value: Outcome) -> Task<Msg> {
         self.cancel = None;
         self.busy = None;
@@ -690,7 +714,7 @@ impl App {
                     Ok(s) => {
                         self.web = Some(s.into());
                         if write {
-                            self.message = Some("Shared logins updated.")
+                            self.confirm(ToastTone::Success, "Shared logins updated.")
                         }
                     }
                     Err(e) => {
@@ -720,7 +744,7 @@ impl App {
                     return Task::none();
                 }
                 if changed {
-                    self.message = Some("Saved to Login.")
+                    self.confirm(ToastTone::Success, "Saved to Login.")
                 }
                 return self.resume();
             }
@@ -728,11 +752,14 @@ impl App {
             Outcome::PinChanged(enabled) => {
                 self.has_pin = enabled;
                 self.change(Page::Tools);
-                self.message = Some(if enabled {
-                    "App PIN updated."
-                } else {
-                    "App PIN removed."
-                })
+                self.confirm(
+                    ToastTone::Success,
+                    if enabled {
+                        "App PIN updated."
+                    } else {
+                        "App PIN removed."
+                    },
+                )
             }
             Outcome::File(p) => {
                 self.change(Page::Import);
@@ -770,20 +797,21 @@ impl App {
             Outcome::Deleted(result) => match result {
                 Ok(()) => {
                     self.change(Page::Home);
-                    self.message = Some("The exported file was deleted.")
+                    self.confirm(ToastTone::Success, "The exported file was deleted.")
                 }
                 Err(e) => self.message = Some(e),
             },
             Outcome::Exported => {
                 self.change(Page::Tools);
-                self.message = Some("Encrypted backup saved.")
+                self.confirm(ToastTone::Success, "Encrypted backup saved.")
             }
-            Outcome::Copied(ok) => {
-                self.message = Some(if ok {
-                    "Copied for up to 30 seconds. Other apps may retain a copy."
-                } else {
-                    "Secure clipboard unavailable. Nothing was sent to a plain clipboard."
-                })
+            Outcome::Copied(true) => self.confirm(
+                ToastTone::Success,
+                "Copied for up to 30 seconds. Other apps may retain a copy.",
+            ),
+            Outcome::Copied(false) => {
+                self.message =
+                    Some("Secure clipboard unavailable. Nothing was sent to a plain clipboard.")
             }
             Outcome::Notice(e) => {
                 self.old.zeroize();
@@ -897,14 +925,15 @@ impl App {
                 };
                 let t = now();
                 if token.period - t % token.period <= 2 {
-                    return self.say("Wait for the next code.");
+                    self.confirm(ToastTone::Info, "Wait for the next code.");
+                    return Task::none();
                 }
                 token.code(t).to_string()
             }
             _ => return Task::none(),
         };
         let secret = enzui_security::secret::SecretText::new(value);
-        self.run("Copying securely…", async move {
+        self.run(COPYING, async move {
             let op = enzui_clipboard_runtime::write_sensitive_text_async(
                 secret,
                 Duration::from_secs(30),
@@ -1147,6 +1176,10 @@ impl App {
                 return Task::none();
             }
             Msg::Refresh => return Task::none(),
+            Msg::Toast(event) => {
+                self.toasts.update(event);
+                return Task::none();
+            }
             Msg::Done(id, r) => {
                 if id == self.generation
                     && self.busy.is_some()
@@ -1256,7 +1289,9 @@ impl App {
                         self.edit.value.zeroize();
                         self.edit.value = s.to_string();
                         self.revealed = None;
-                        self.say("Generated a 32-character password.")
+                        self.message = None;
+                        self.confirm(ToastTone::Success, "Generated a 32-character password.");
+                        Task::none()
                     }
                     Err(e) => self.say(e),
                 }

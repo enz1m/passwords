@@ -18,6 +18,7 @@ use enzui_widgets::{
     text_field::{TextFieldSize as FS, enz_text_field},
     theme_lookup::palette,
     title_bar::enz_title_bar,
+    toast_host::{ToastOverlayPlacement, enz_toast_layer},
     toolbar_icon::enz_toolbar_icon,
 };
 use iced::{
@@ -252,7 +253,11 @@ pub fn root(a: &App) -> El<'_> {
         |(dialog, focus), page| dialog.into_modal_host(page).scoped_to(focus).into_element(),
         |event| Msg::Ask(SaveChangesEvent::from_host(event)),
     );
-    crate::about::INFO.host(a.about_open, page, Msg::AppAbout)
+    enz_toast_layer(
+        crate::about::INFO.host(a.about_open, page, Msg::AppAbout),
+        (!a.toasts.is_empty()).then(|| a.toasts.view().map(Msg::Toast)),
+        ToastOverlayPlacement::default().centred(),
+    )
 }
 fn unsaved(a: &App) -> EnzSaveChangesDialog<'_, Msg> {
     let editing = a.page == Page::Editor;
@@ -304,11 +309,11 @@ fn main_view(a: &App) -> El<'_> {
                 .fluid_content(0.)
                 .id("passwords-title");
             if a.data.is_some() {
-                if a.page != Page::Home && a.busy.is_none() {
+                if a.page != Page::Home && a.working().is_none() {
                     bar = bar.leading(icon("arrow-left", "back", "Back", Msg::Back))
                 }
                 let mut actions = row![].align_y(CENTER).spacing(2);
-                if a.page == Page::Home && a.busy.is_none() {
+                if a.page == Page::Home && a.working().is_none() {
                     if a.scope.is_some() {
                         actions = actions.push(icon(
                             "refresh-cw",
@@ -344,7 +349,7 @@ fn main_view(a: &App) -> El<'_> {
 }
 fn body(a: &App) -> El<'_> {
     let mut c = Column::new().width(Fill);
-    if let Some(label) = a.busy {
+    if let Some(label) = a.working() {
         c = c
             .spacing(14)
             .push(Space::new().height(60))
