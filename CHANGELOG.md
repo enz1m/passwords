@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.8 — 2026-12-23
+
+- Import passwords exported from Chrome and Firefox, with a count of the logins it adds.
+- Open a vault stored by GNOME Keyring.
+- Search with several words, with or without accents.
+- The list shows the account next to the website.
+- Hold up to 5000 items.
+- Messages use plain words and no longer move the page.
+- Everything in the app grows with the text size you choose in Settings.
+- Menus are calmer and wide enough for their text, and tooltips appear only where an icon needs explaining.
+- The new texts are available in all supported languages.
+
 ## Unreleased
 
 - Text typed while a message is shown keeps its order. Before, the first letter could end up last, also in a password you can't see. If you recently typed a password into Passwords by hand, check that it is right.

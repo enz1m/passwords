@@ -1129,7 +1129,7 @@ dependencies = [
 
 [[package]]
 name = "enzim-passwords"
-version = "0.2.7"
+version = "0.2.8"
 dependencies = [
  "argon2",
  "ashpd 0.14.3",
