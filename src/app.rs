@@ -13,6 +13,7 @@ use enzui_core::{
     portal::session_monitor,
     theme_file::integration::{ThemeEvent, ThemeIntegration},
 };
+use enzui_security::secret::SecretText;
 use enzui_widgets::{
     modal_host::{ModalFocusLifecycle, ModalHostEvent},
     save_changes_dialog::{SaveChangesAction, SaveChangesEvent, save_changes_action_id},
@@ -141,6 +142,15 @@ pub enum Msg {
     Input(Field, Text),
     Toggle(Field),
     Note(text_editor::Action),
+    /// Copies the selected part of the note, or cuts it.
+    CopyNote {
+        cut: bool,
+    },
+    /// `cut` holds the copied text when it is to be deleted.
+    NoteCopied {
+        cut: Option<SecretText>,
+        copied: bool,
+    },
     Create(Kind),
     Select(usize),
     Copy(Field),
@@ -805,14 +815,7 @@ impl App {
                 self.change(Page::Tools);
                 self.confirm(ToastTone::Success, "Encrypted backup saved.")
             }
-            Outcome::Copied(true) => self.confirm(
-                ToastTone::Success,
-                "Copied for up to 30 seconds. Other apps may retain a copy.",
-            ),
-            Outcome::Copied(false) => {
-                self.message =
-                    Some("Secure clipboard unavailable. Nothing was sent to a plain clipboard.")
-            }
+            Outcome::Copied(copied) => self.copied(copied),
             Outcome::Notice(e) => {
                 self.old.zeroize();
                 self.pass.zeroize();
@@ -912,6 +915,17 @@ impl App {
         }
         self.commit(d)
     }
+    fn copied(&mut self, copied: bool) {
+        if copied {
+            self.confirm(
+                ToastTone::Success,
+                "Copied for up to 30 seconds. Other apps may retain a copy.",
+            )
+        } else {
+            self.message =
+                Some("Secure clipboard unavailable. Nothing was sent to a plain clipboard.")
+        }
+    }
     fn copy(&mut self, field: Field) -> Task<Msg> {
         let Some(e) = self.item() else {
             return Task::none();
@@ -932,16 +946,8 @@ impl App {
             }
             _ => return Task::none(),
         };
-        let secret = enzui_security::secret::SecretText::new(value);
-        self.run(COPYING, async move {
-            let op = enzui_clipboard_runtime::write_sensitive_text_async(
-                secret,
-                Duration::from_secs(30),
-                Duration::from_secs(2),
-            )
-            .await;
-            Outcome::Copied(matches!(op, Some(Ok(()))))
-        })
+        let write = write_secret(SecretText::new(value));
+        self.run(COPYING, async move { Outcome::Copied(write.await) })
     }
     fn preview(&mut self) -> Task<Msg> {
         let Some(path) = self.import.clone() else {
@@ -1283,6 +1289,31 @@ impl App {
                 }
                 Task::none()
             }
+            Msg::CopyNote { cut } if self.page == Editor => {
+                match self.note.as_ref().and_then(|note| note.selection()) {
+                    Some(text) => {
+                        let text = SecretText::new(text);
+                        let cut = cut.then(|| text.clone());
+                        Task::perform(write_secret(text), move |copied| Msg::NoteCopied {
+                            cut,
+                            copied,
+                        })
+                    }
+                    None => Task::none(),
+                }
+            }
+            Msg::NoteCopied { cut, copied } if self.page == Editor => {
+                // The selection can change while the text is copied.
+                if let Some(note) = self.note.as_mut()
+                    && let Some(cut) = cut
+                    && copied
+                    && note.selection().as_deref() == Some(cut.expose_secret())
+                {
+                    note.perform(text_editor::Action::Edit(text_editor::Edit::Delete));
+                }
+                self.copied(copied);
+                Task::none()
+            }
             Msg::Generate if self.page == Editor && self.edit.kind == Kind::Login => {
                 match generate() {
                     Ok(s) => {
@@ -1336,6 +1367,15 @@ impl App {
             _ => Task::none(),
         }
     }
+}
+async fn write_secret(secret: SecretText) -> bool {
+    let op = enzui_clipboard_runtime::write_sensitive_text_async(
+        secret,
+        Duration::from_secs(30),
+        Duration::from_secs(2),
+    )
+    .await;
+    matches!(op, Some(Ok(())))
 }
 const PIN_WORK: &str = "Updating PIN…";
 

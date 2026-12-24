@@ -25,7 +25,10 @@ use iced::{
     Alignment as Align, Color, Element, Fill, Font, Length, Padding,
     advanced::widget::Id,
     font,
-    widget::{Column, Space, column, container, row, scrollable::AbsoluteOffset, svg, text},
+    widget::{
+        Column, Space, column, container, row, scrollable::AbsoluteOffset, svg, text,
+        text_editor::Binding,
+    },
 };
 type El<'a> = Element<'a, Msg>;
 /// A text size of this app at the desktop text size.
@@ -233,8 +236,7 @@ fn secret<'a>(
     .label(i18n::tr(label))
     .placeholder(i18n::tr(hint))
     .size(FS::Lg)
-    .id(Id::new(id))
-    .edit_menu(false);
+    .id(Id::new(id));
     match submit {
         Some(submit) => field.on_submit(submit),
         None => field,
@@ -670,7 +672,11 @@ fn editor(a: &App) -> El<'_> {
                         .label(i18n::tr("Note · visible while editing"))
                         .area_height(166.)
                         .max_length(16384)
-                        .edit_menu(false)
+                        .key_binding(|key| match Binding::<Msg>::from_key_press(key)? {
+                            Binding::Copy => Some(Binding::Custom(Msg::CopyNote { cut: false })),
+                            Binding::Cut => Some(Binding::Custom(Msg::CopyNote { cut: true })),
+                            _ => None,
+                        })
                         .into_element(),
                 )
                 .push(button(

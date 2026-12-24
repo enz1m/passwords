@@ -14,6 +14,7 @@
 
 ## Unreleased
 
+- Text copied or cut from a note is kept out of the clipboard history and leaves the clipboard after 30 seconds, like a copied password. A shown password can only be copied with its Copy button.
 - Text typed while a message is shown keeps its order. Before, the first letter could end up last, also in a password you can't see. If you recently typed a password into Passwords by hand, check that it is right.
 - The PIN field is ready to type in as soon as Passwords locks or opens, and Enter works in the PIN, backup and import forms.
 - Short confirmations, such as the one after copying a password, no longer move the page, so a second click copies the same thing.
