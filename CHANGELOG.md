@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9 — 2026-12-26
+
+- Password and note fields have an edit menu for cutting, copying and pasting.
+
 ## 0.2.8 — 2026-12-23
 
 - Import passwords exported from Chrome and Firefox, with a count of the logins it adds.
