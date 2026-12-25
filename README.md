@@ -4,6 +4,15 @@ Keep logins, verification codes, keys and notes in your desktop Login keyring. G
 
 [Passwords guide](https://enzim.dev/docs/apps/passwords)
 
+<table>
+  <tr>
+    <td align="center"><a href="docs/screenshots/window-light.png"><img src="docs/screenshots/window-light.png" width="260" alt="Passwords showing saved items, light"></a><br><sub>Light</sub></td>
+    <td align="center"><a href="docs/screenshots/window-dark.png"><img src="docs/screenshots/window-dark.png" width="260" alt="Passwords showing saved items, dark"></a><br><sub>Dark</sub></td>
+  </tr>
+</table>
+
+Click a screenshot to enlarge. The screenshots show example data.
+
 ## Install
 
 On enzimOS with the enzim Apps Flatpak remote configured, run
