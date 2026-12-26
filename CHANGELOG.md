@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.10 — 2026-12-26
+
+- In full screen, the app reaches every edge of the screen.
+
 ## 0.2.9 — 2026-12-26
 
 - Password and note fields have an edit menu for cutting, copying and pasting.
