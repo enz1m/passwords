@@ -60,16 +60,16 @@ pub struct Entry {
     pub value: String,
     pub otp: String,
 }
-fn safe(s: &str, max: usize) -> bool {
-    s.len() <= max
-        && !s.chars().any(|c| {
-            c.is_control()
-                || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}'|'\u{200e}'|'\u{200f}')
-        })
+fn safe(s: &str) -> bool {
+    !s.chars().any(|c| {
+        c.is_control()
+            || matches!(c,'\u{202a}'..='\u{202e}'|'\u{2066}'..='\u{2069}'|'\u{200e}'|'\u{200f}')
+    })
 }
 pub fn origin(s: &str) -> Result<String> {
     const BAD: &str = "Use a full HTTPS address, without credentials, query or fragment.";
-    if !safe(s, 1024)
+    if s.len() > 1024
+        || !safe(s)
         || s.contains(['\\', '@', '?', '#'])
         || s.chars().any(char::is_whitespace)
         || !s.starts_with("https://")
@@ -105,32 +105,50 @@ impl Entry {
         {
             return Err(FORMAT);
         }
-        if self.name.trim().is_empty() || !safe(&self.name, 96) || !safe(&self.account, 160) {
-            return Err("Enter a title up to 96 bytes and an account up to 160 bytes.");
+        if self.name.trim().is_empty() {
+            return Err("Enter a title.");
         }
-        if !self.site.is_empty() && (self.kind != Kind::Login || origin(&self.site)? != self.site) {
-            return Err("Check the website origin.");
+        if self.name.len() > 96 || self.account.len() > 160 {
+            return Err("Too long. Use a shorter value.");
         }
-        if self.kind == Kind::Login && self.site.is_empty() {
-            return Err("Enter an HTTPS origin, e.g. https://example.org.");
+        if !safe(&self.name) {
+            return Err("Check the title.");
+        }
+        if !safe(&self.account) {
+            return Err(match self.kind {
+                Kind::Key => "Check the reference.",
+                Kind::Login | Kind::Code => "Check the account.",
+                Kind::Note => FORMAT,
+            });
+        }
+        if (self.kind == Kind::Login && self.site.is_empty())
+            || (!self.site.is_empty()
+                && (self.kind != Kind::Login || origin(&self.site)? != self.site))
+        {
+            return Err("Enter a website URL like https://example.org.");
         }
         if self.kind == Kind::Note {
-            if !self.account.is_empty()
-                || self.value.trim().is_empty()
-                || self.value.len() > 16384
-                || self.value.contains('\0')
-            {
-                return Err("Enter a note of up to 16 KiB.");
+            if !self.account.is_empty() || self.value.contains('\0') {
+                return Err(FORMAT);
+            }
+            if self.value.trim().is_empty() {
+                return Err("Enter a note.");
+            }
+            if self.value.len() > 16384 {
+                return Err("Too long. Use a shorter value.");
             }
         } else if self.kind == Kind::Code {
             if !self.value.is_empty() || self.otp.is_empty() {
-                return Err("Add the TOTP setup key.");
+                return Err("Enter the setup key.");
             }
-        } else if self.value.is_empty()
-            || self.value.len() > 4096
-            || self.value.chars().any(char::is_control)
-        {
-            return Err("Enter a password or key up to 4 KiB without line breaks.");
+        } else if self.value.len() > 4096 {
+            return Err("Too long. Use a shorter value.");
+        } else if self.value.is_empty() || self.value.chars().any(char::is_control) {
+            return Err(if self.kind == Kind::Key {
+                "Enter a key or token on one line."
+            } else {
+                "Enter a password on one line."
+            });
         }
         if !self.otp.is_empty() {
             if !matches!(self.kind, Kind::Code | Kind::Login) {

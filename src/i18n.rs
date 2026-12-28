@@ -271,14 +271,15 @@ pub(crate) fn tr(source: &str) -> String {
         "Use a full HTTPS address, without credentials, query or fragment." => {
             "passwords-invalid-origin"
         }
-        "Enter a title up to 96 bytes and an account up to 160 bytes." => {
-            "passwords-title-account-limits"
-        }
-        "Check the website origin." => "passwords-check-origin",
-        "Enter an HTTPS origin, e.g. https://example.org." => "passwords-enter-origin",
-        "Enter a note of up to 16 KiB." => "passwords-note-limit",
-        "Add the TOTP setup key." => "passwords-add-totp-key",
-        "Enter a password or key up to 4 KiB without line breaks." => "passwords-secret-limit",
+        "Enter a title." => "passwords-enter-title",
+        "Check the title." => "passwords-check-title",
+        "Check the reference." => "passwords-check-reference",
+        "Check the account." => "passwords-check-account",
+        "Enter a website URL like https://example.org." => "passwords-enter-origin",
+        "Enter a note." => "passwords-enter-note",
+        "Enter the setup key." => "passwords-enter-setup-key",
+        "Enter a key or token on one line." => "passwords-enter-key",
+        "Enter a password on one line." => "passwords-enter-password",
         "Only Passwords v1 documents up to 5000 items are supported." => "passwords-document-limit",
         "This item already exists. Edit it instead." => "passwords-item-exists",
         "This vault exceeds the 4 MiB limit." => "passwords-vault-limit",
