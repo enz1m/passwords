@@ -125,7 +125,7 @@ pub(crate) fn tr(source: &str) -> String {
         "Time-based verification codes" => "passwords-authenticator-description",
         "Title" => "passwords-title",
         "Give it a name" => "passwords-title-hint",
-        "Website · saves the HTTPS origin" => "passwords-website-origin",
+        "Website URL" => "passwords-website-url",
         "Reference" => "passwords-reference",
         "Account" => "passwords-account",
         "Optional" => "passwords-optional",

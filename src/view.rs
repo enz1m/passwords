@@ -613,7 +613,7 @@ fn editor(a: &App) -> El<'_> {
     .spacing(10);
     if kind == Kind::Login {
         c = c.push(field(
-            "Website · saves the HTTPS origin",
+            "Website URL",
             "https://example.org",
             "site",
             &e.site,
