@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.12 — 2026-12-28
+
+- When you save an item, error messages now tell you which field to fix.
+
 ## 0.2.11 — 2026-12-28
 
 - The website address is easier to find when editing a password.
