@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.11 — 2026-12-28
+
+- The website address is easier to find when editing a password.
+
 ## 0.2.10 — 2026-12-26
 
 - In full screen, the app reaches every edge of the screen.
