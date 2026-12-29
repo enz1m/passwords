@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.13 — 2026-12-29
+
+- Passwords starts again on computers with an NVIDIA graphics card.
+
 ## 0.2.12 — 2026-12-28
 
 - When you save an item, error messages now tell you which field to fix.
