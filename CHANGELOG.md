@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.16 — 2027-01-01
+
+- If Passwords locks just as you click Add or Import, unlock it to continue where you left off.
+
 ## 0.2.15 — 2027-01-01
 
 - The import summary counts titles replaced with a site name.
