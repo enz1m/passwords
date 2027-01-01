@@ -26,6 +26,10 @@ Use a password-protected oo7 Login collection. The optional PIN gates the interf
 
 Use the pinned Rust toolchain, pkg-config, Wayland, xkbcommon and fontconfig development packages. Run `cargo test --locked` and `cargo run --locked -- --check`. The latter runs a TOTP test without opening the keyring. For interactive checks use a disposable desktop account with an isolated Login keyring.
 
+## Community
+
+Questions, ideas or something to show? Join the [enzimOS forum](https://forum.enzim.dev).
+
 ## License
 
 [MIT](LICENSE)
