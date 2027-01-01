@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.15 — 2027-01-01
+
+- The import summary counts titles replaced with a site name.
+
 ## 0.2.14 — 2026-12-30
 
 - The first window uses your chosen light or dark colors immediately. The app also redraws more reliably with software rendering.
