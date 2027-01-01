@@ -200,6 +200,10 @@ pub enum Outcome {
     Copied(bool),
     Notice(&'static str),
 }
+enum AfterUnlock {
+    Add,
+    Import,
+}
 pub struct App {
     pub scope: Option<Scope>,
     pub web: Option<Library>,
@@ -233,6 +237,7 @@ pub struct App {
     pub last: i64,
     pub asking: Option<(Leave, ModalFocusLifecycle)>,
     held: Option<Draft>,
+    after_unlock: Option<AfterUnlock>,
     closing: bool,
     pub generation: u64,
     cancel: Option<iced::task::Handle>,
@@ -328,6 +333,7 @@ impl App {
             last: boot(),
             asking: None,
             held: None,
+            after_unlock: None,
             closing: false,
             generation: 0,
             cancel: None,
@@ -543,6 +549,7 @@ impl App {
         }
     }
     fn lock(&mut self) {
+        self.after_unlock = None;
         self.system_prompt = false;
         let applying = self.busy == Some(PIN_WORK);
         if !applying {
@@ -573,8 +580,13 @@ impl App {
         }
     }
     fn resume(&mut self) -> Task<Msg> {
+        let action = self.after_unlock.take();
         let Some(draft) = self.held.take() else {
-            return Task::none();
+            return match action {
+                Some(AfterUnlock::Add) => self.navigate(Page::Add),
+                Some(AfterUnlock::Import) => self.pick(),
+                None => Task::none(),
+            };
         };
         let message = self.message;
         self.selected = self
@@ -734,7 +746,11 @@ impl App {
                 }
             }
             Outcome::Vault(Err(e)) => {
+                let action = self.after_unlock.take();
                 self.lock();
+                if e == Issue::Locked {
+                    self.after_unlock = action;
+                }
                 if self.page != Page::Fatal {
                     self.change(Page::Problem(e));
                     self.note_draft()
@@ -949,6 +965,14 @@ impl App {
         let write = write_secret(SecretText::new(value));
         self.run(COPYING, async move { Outcome::Copied(write.await) })
     }
+    fn pick(&mut self) -> Task<Msg> {
+        self.run("Choose a file…", async {
+            match exchange::choose(false).await {
+                Ok(p) => Outcome::File(p),
+                Err(e) => Outcome::Notice(e),
+            }
+        })
+    }
     fn preview(&mut self) -> Task<Msg> {
         let Some(path) = self.import.clone() else {
             return Task::none();
@@ -1129,7 +1153,9 @@ impl App {
         );
         if self.sensitive() && t - self.last >= IDLE {
             self.lock();
-            if !explicit_or_session && !matches!(&m, Msg::Theme(_) | Msg::Done(..)) {
+            if !explicit_or_session
+                && !matches!(&m, Msg::Theme(_) | Msg::Done(..) | Msg::Go(Add) | Msg::Pick)
+            {
                 return Task::none();
             }
         }
@@ -1258,6 +1284,15 @@ impl App {
                 }
                 Task::none()
             }
+            // The idle timer can run between the press and the button action.
+            Msg::Go(Add) if self.page == Locked => {
+                self.after_unlock = Some(AfterUnlock::Add);
+                Task::none()
+            }
+            Msg::Pick if self.page == Locked => {
+                self.after_unlock = Some(AfterUnlock::Import);
+                Task::none()
+            }
             _ if self.data.is_none() => Task::none(),
             Msg::Search if self.page == Home => focus("search"),
             Msg::Go(p) => self.navigate(p),
@@ -1331,12 +1366,7 @@ impl App {
             Msg::Delete if self.page == Delete => self.save(true),
             Msg::Pin if matches!(self.page, Pin | RemovePin) => self.change_pin(),
             Msg::Pick if self.page == Tools || self.page == Home && self.entries().is_empty() => {
-                self.run("Choose a file…", async {
-                    match exchange::choose(false).await {
-                        Ok(p) => Outcome::File(p),
-                        Err(e) => Outcome::Notice(e),
-                    }
-                })
+                self.pick()
             }
             Msg::Review if self.page == Import => self.preview(),
             Msg::Import if self.page == Review => {

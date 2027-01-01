@@ -639,3 +639,26 @@ async fn stale_editor_does_not_resurrect_login() {
     native_msg(&mut a, Msg::ReloadWeb).await;
     assert!(a.web.is_some());
 }
+
+#[test]
+fn empty_keyring_action_at_idle_deadline_resumes_once_after_unlock() {
+    for id in ["add", "pick"] {
+        let (_tmp, mut a) = setup(false);
+        loaded(&mut a, &Document::default());
+        a.last -= app::IDLE;
+        click(&mut a, id);
+        assert!(a.page == Page::Locked && a.data.is_none() && a.busy.is_none());
+        click(&mut a, "open");
+        receive(&mut a, Outcome::Vault(Err(store::Issue::Locked)));
+        click(&mut a, "open");
+        loaded(&mut a, &Document::default());
+        if id == "add" {
+            assert_eq!(a.page, Page::Add);
+        } else {
+            assert_eq!(a.working(), Some("Choose a file…"));
+        }
+        send(&mut a, Msg::Lock);
+        loaded(&mut a, &Document::default());
+        assert!(a.page == Page::Home && a.busy.is_none());
+    }
+}
