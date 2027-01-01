@@ -287,6 +287,13 @@ fn browser_exports_skip_and_count_what_cannot_be_used() {
         \"https://example.net\",\"demo\",\"test\",,\"https://example.net\",\"{1}\",\"1\",\"1\",\"1\"\n";
     let file = exchange::csv(firefox.as_bytes()).unwrap();
     assert!(file.rows.len() == 1 && file.left == model::Left::default());
+    let long = format!(
+        "name,url,username,password\n{},https://example.org,demo,test\n ,https://example.net,demo,test\n",
+        "あ".repeat(33)
+    );
+    let titles = exchange::csv(long.as_bytes()).unwrap();
+    assert!(titles.rows.len() == 2 && titles.rows[0].name == "https://example.org");
+    assert_eq!((titles.left.details, titles.left.missed()), (1, 1));
     for bad in [
         "url,password\nhttps://example.org,x",
         "url,username,password\nhttps://example.org,user,\"abc",

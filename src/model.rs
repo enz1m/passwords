@@ -284,7 +284,7 @@ pub struct Left {
     pub differs: usize,
     pub address: usize,
     pub unusable: usize,
-    /// Rows whose login is imported without its notes or codes.
+    /// Rows whose login is imported without its title, notes or codes.
     pub details: usize,
 }
 impl Left {

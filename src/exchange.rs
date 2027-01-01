@@ -244,7 +244,9 @@ pub fn csv(bytes: &[u8]) -> Result<Logins> {
             value: f[password].to_string(),
             otp: String::new(),
         };
+        let mut renamed = false;
         if item.fresh().is_err() {
+            renamed = !item.name.trim().is_empty();
             item.name.clone_from(&item.site)
         }
         if item.fresh().is_err() {
@@ -255,9 +257,11 @@ pub fn csv(bytes: &[u8]) -> Result<Logins> {
             return Err("Review at most 5000 login rows at once.");
         }
         let known = |i| [Some(url), Some(username), Some(password), name].contains(&Some(i));
-        if f.iter().enumerate().any(|(i, cell)| {
-            !cell.is_empty() && !known(i) && !IGNORED.contains(&header[i].as_str())
-        }) {
+        if renamed
+            || f.iter().enumerate().any(|(i, cell)| {
+                !cell.is_empty() && !known(i) && !IGNORED.contains(&header[i].as_str())
+            })
+        {
             out.left.details += 1
         }
         out.rows.push(item)
